@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deployment Engineering — Expert Masterclass</title>
+<meta name="description" content="Masterclass técnica de nivel experto en Software Deployment Engineering: progressive delivery, supply-chain hardening, Kubernetes de producción, migraciones online, SLO burn-rate, resiliencia e incidentes. Un solo HTML, sin dependencias.">
+<style>
+:root{
+ --bg:#05070d; --panel:#0b111e; --panel2:#0f1828; --line:#1d2c46; --line2:#2a3f63;
+ --txt:#e8eefc; --mut:#93a7c9; --mut2:#5f7295;
+ --cyan:#22d3ee; --amber:#fbbf24; --vio:#a78bfa; --pink:#f472b6; --green:#34d399; --red:#fb7185; --blue:#60a5fa; --orange:#fb923c;
+ --grad:linear-gradient(92deg,#22d3ee,#818cf8 55%,#e879f9);
+ --r:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.62}
+a{color:#7dd3fc;text-decoration:none} a:hover{text-decoration:underline}
+::selection{background:#7c3aed;color:#fff}
+.mono,code,.log{font-family:Consolas,"Cascadia Code","Courier New",monospace}
+.wrap{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:325px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:#070c16;border-right:1px solid var(--line);padding:20px 16px 80px}
+main{padding:0 32px 120px;min-width:0;background:radial-gradient(1000px 450px at 90% -5%,rgba(124,58,237,.18),transparent 60%),radial-gradient(800px 400px at -10% 15%,rgba(34,211,238,.10),transparent 60%),var(--bg)}
+.logo{display:flex;gap:12px;align-items:center}
+.badge{width:50px;height:50px;border-radius:14px;background:#0b111e;border:1px solid var(--line2);display:grid;place-items:center;font-size:22px;box-shadow:inset 0 0 24px rgba(34,211,238,.15)}
+.logo h1{font-size:16.5px;margin:0;line-height:1.3}
+.logo p{margin:2px 0 0;font-size:11px;color:var(--mut)}
+.ringbox{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:13px;margin:15px 0}
+.rwrap{position:relative;width:70px;height:70px;flex:0 0 auto}
+.ring{width:70px;height:70px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}.ring .bgc{stroke:#16233c}.ring .fgc{stroke:url(#gg2);stroke-linecap:round;transition:stroke-dashoffset .6s}
+.rwrap b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px}
+.ringbox small{color:var(--mut);display:block;font-size:12px;line-height:1.45}
+.search input{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:#0a1220;color:var(--txt);font-size:13px;outline:none}
+.search input:focus{border-color:#6366f1}
+.navlab{font-size:10px;letter-spacing:.15em;color:var(--mut2);text-transform:uppercase;margin:16px 4px 7px;font-weight:800}
+.navbtn{width:100%;text-align:left;display:flex;gap:10px;align-items:flex-start;background:transparent;border:1px solid transparent;color:var(--mut);padding:9px 10px;border-radius:12px;cursor:pointer;font-size:13px;font-family:inherit;margin-bottom:2px;transition:.15s}
+.navbtn:hover{background:#0e1830;color:var(--txt)}
+.navbtn.on{background:linear-gradient(90deg,rgba(34,211,238,.13),rgba(167,139,250,.13));border-color:#2a3f63;color:#fff}
+.navbtn .n{flex:0 0 auto;min-width:27px;height:24px;padding:0 4px;border-radius:7px;display:grid;place-items:center;background:#14223e;font-size:11px;font-weight:800;color:#7dd3fc}
+.navbtn.on .n{background:var(--grad);color:#fff}
+.navbtn small{display:block;font-size:10.5px;color:var(--mut2)}
+.navbtn .tick{margin-left:auto;color:var(--green);font-weight:900;opacity:0}
+.navbtn.done .tick{opacity:1}
+.reset{width:100%;margin-top:14px;background:transparent;border:1px dashed #31497a;color:var(--mut);border-radius:11px;padding:8px;cursor:pointer;font-size:12px;font-family:inherit}
+.hero{margin:24px 0 20px;border:1px solid var(--line2);border-radius:22px;padding:32px;position:relative;overflow:hidden;background:linear-gradient(135deg,#0a1322,#0d1a33 60%,#160f2e);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.hero::after{content:"";position:absolute;right:-120px;top:-160px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(232,121,249,.20),transparent 65%)}
+.kicker{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f0abfc;background:rgba(232,121,249,.1);border:1px solid rgba(232,121,249,.35);padding:6px 12px;border-radius:999px}
+.hero h2{font-size:clamp(27px,4vw,46px);line-height:1.14;margin:15px 0 12px;max-width:860px;position:relative;z-index:1}
+.hero h2 .gr{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);max-width:840px;margin:0 0 18px;position:relative;z-index:1;font-size:15.5px}
+.term-bar{background:#04060c;border:1px solid #1e2f52;border-radius:14px;padding:14px 18px;font-size:12.5px;color:#7dd3fc;position:relative;z-index:1;overflow:auto;white-space:pre}
+.term-bar .g{color:#34d399}.term-bar .y{color:#fbbf24}.term-bar .r{color:#fb7185}.term-bar .c{color:#64748b}
+.herocta{display:flex;gap:11px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:800;border-radius:12px;padding:11px 18px;font-size:13.5px;transition:.15s}
+.btn-p{background:var(--grad);color:#fff;box-shadow:0 12px 28px rgba(99,102,241,.35)}
+.btn-p:hover{transform:translateY(-2px)}
+.btn-g{background:#101d36;color:#bfdbfe;border:1px solid var(--line2)}
+.btn-g:hover{background:#16294c}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:20px;position:relative;z-index:1}
+.stat{background:rgba(5,9,18,.66);border:1px solid #1e2f52;border-radius:14px;padding:13px}
+.stat b{font-size:20px;display:block;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:11.5px;color:var(--mut)}
+.module{display:none;animation:fade .3s}.module.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}}
+.modhead{margin:6px 0 16px}
+.modhead .lvl{font-size:10.5px;font-weight:800;letter-spacing:.15em;color:#f0abfc;text-transform:uppercase}
+.modhead h3{font-size:clamp(23px,2.8vw,34px);margin:5px 0 7px;line-height:1.2}
+.modhead p{color:var(--mut);margin:0;max-width:880px}
+.lesson{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:21px 23px;margin-bottom:15px}
+.lesson h4{margin:0 0 4px;font-size:17.5px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.lesson h4 .tag{font-size:10px;background:#172a4d;color:#93c5fd;border-radius:999px;padding:3px 10px;letter-spacing:.05em;font-weight:800}
+.lesson h4 .tag.hot{background:rgba(251,191,36,.16);color:#fcd34d}
+.lesson p{color:#c3d2ee;margin:8px 0}
+.lesson ul,.lesson ol{margin:8px 0;padding-left:20px;color:#c3d2ee}
+.lesson li{margin:5px 0}
+code{background:#080f1d;border:1px solid #20345a;color:#7dd3fc;border-radius:6px;padding:1px 6px;font-size:.85em}
+pre{background:#04070f;border:1px solid #1e2f52;border-radius:13px;padding:15px 17px;overflow:auto;font-size:12.5px;color:#a5f3fc;line-height:1.55;margin:12px 0}
+pre .c{color:#5b6b88}pre .g{color:#86efac}pre .y{color:#fde68a}pre .r{color:#fda4af}pre .v{color:#c4b5fd}
+.def{background:linear-gradient(90deg,rgba(34,211,238,.12),transparent);border-left:4px solid var(--cyan);border-radius:10px;padding:11px 15px;margin:12px 0;color:#d9f6ff;font-size:14.5px}
+.warn{background:rgba(251,113,133,.09);border:1px solid rgba(251,113,133,.4);border-radius:11px;padding:11px 15px;margin:12px 0;color:#fecdd3;font-size:14px}
+.okbox{background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.38);border-radius:11px;padding:11px 15px;margin:12px 0;color:#a7f3d0;font-size:14px}
+.src{font-size:11.5px;color:var(--mut2);margin-top:9px}
+.donebtn{margin-top:13px;background:#101d36;border:1px solid var(--line2);color:#bfdbfe;border-radius:10px;padding:8px 14px;cursor:pointer;font-family:inherit;font-weight:700;font-size:12.5px}
+.donebtn.isdone{background:rgba(52,211,153,.15);border-color:#059669;color:#6ee7b7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h5{margin:0 0 5px;font-size:14.5px}
+.card p,.card li{font-size:13px;color:var(--mut)}
+.card ul{padding-left:17px;margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}
+th{background:#13223f;text-align:left;padding:10px 12px;color:#bfdbfe;border:1px solid var(--line);font-size:12px;letter-spacing:.03em}
+td{padding:9px 12px;border:1px solid #182a49;color:#c3d2ee;vertical-align:top}
+tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+.pill{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pill.g{background:rgba(52,211,153,.16);color:#6ee7b7}.pill.a{background:rgba(251,191,36,.16);color:#fcd34d}.pill.r{background:rgba(251,113,133,.16);color:#fda4af}.pill.b{background:rgba(96,165,250,.16);color:#93c5fd}.pill.p{background:rgba(167,139,250,.18);color:#c4b5fd}
+.quiz{background:linear-gradient(180deg,#0e1930,#0a1322);border:1px solid var(--line2);border-radius:var(--r);padding:20px 22px;margin:18px 0 15px}
+.quiz h4{margin:0 0 3px;font-size:17px}
+.quiz .q{margin:16px 0 7px;font-weight:700;color:#e2eaff;font-size:14.5px}
+.opt{display:block;width:100%;text-align:left;background:#081020;border:1px solid var(--line);color:#c3d2ee;border-radius:11px;padding:10px 14px;margin:6px 0;cursor:pointer;font-family:inherit;font-size:13.5px;transition:.14s}
+.opt:hover:not(:disabled){border-color:#6366f1;background:#0d1a33}
+.opt.right{background:rgba(52,211,153,.15);border-color:#059669;color:#a7f3d0}
+.opt.wrong{background:rgba(251,113,133,.13);border-color:#e11d48;color:#fecdd3}
+.opt:disabled{cursor:default}
+.fb{display:none;border-radius:11px;padding:11px 15px;margin-top:9px;font-size:13px}
+.fb.show{display:block}
+.fb.good{background:rgba(52,211,153,.11);border:1px solid #059669;color:#a7f3d0}
+.fb.bad{background:rgba(251,191,36,.11);border:1px solid #d97706;color:#fde68a}
+.sim{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);padding:20px 22px;margin-bottom:15px}
+.sim h4{margin:0 0 5px;font-size:17px}
+.sim p{color:var(--mut);font-size:13.5px}
+.controls{display:flex;gap:15px;flex-wrap:wrap;align-items:end;margin:13px 0}
+.controls label.fl{font-size:11px;color:var(--mut);display:block;font-weight:700;margin-bottom:5px}
+select,input[type=range]{accent-color:#a78bfa}
+select{background:#081020;color:var(--txt);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:13px}
+input[type=range]{width:230px}
+input[type=number]{width:110px;background:#081020;color:var(--txt);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;font-family:inherit}
+.output{background:#04070f;border:1px solid #1e2f52;border-radius:13px;padding:15px 18px;font-size:13.5px;color:#c3d2ee}
+.output b{color:#fff}
+.output .big{font-size:26px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar-row{display:grid;grid-template-columns:120px 1fr 90px;gap:10px;align-items:center;margin:8px 0;font-size:12.5px;font-weight:700}
+.bar-track{height:18px;background:#060b17;border:1px solid #1e2f52;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;transition:width .45s}
+.rec{border-radius:11px;padding:12px 15px;margin-top:12px;font-size:13.5px}
+.rec.info{background:rgba(96,165,250,.11);border:1px solid #2563eb;color:#bfdbfe}
+.rec.ok{background:rgba(52,211,153,.11);border:1px solid #059669;color:#a7f3d0}
+.rec.warn2{background:rgba(251,191,36,.11);border:1px solid #d97706;color:#fde68a}
+.rec.bad{background:rgba(251,113,133,.11);border:1px solid #e11d48;color:#fecdd3}
+.stepper{display:flex;gap:0;flex-wrap:wrap;margin:14px 0}
+.stp{flex:1 1 150px;border:1px solid var(--line);background:#081020;border-radius:13px;padding:12px;text-align:center;opacity:.45;transition:.25s}
+.stp.on{opacity:1;border-color:#6366f1;background:#101d3a;box-shadow:0 0 24px rgba(99,102,241,.25)}
+.stp.donep{opacity:.85;border-color:#059669}
+.stp b{display:block;font-size:12.5px;margin-bottom:3px}
+.stp span{font-size:11px;color:var(--mut)}
+.arr{display:grid;place-items:center;color:#3d5a8f;font-weight:900;padding:0 3px}
+.checkrow{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #182a49;border-radius:11px;margin:7px 0;background:#081020;cursor:pointer;font-size:13.5px;color:#c3d2ee}
+.checkrow input{margin-top:3px;accent-color:#34d399;width:16px;height:16px;flex:0 0 auto}
+.checkrow.done{opacity:.6;text-decoration:line-through}
+.term{display:flex;justify-content:space-between;gap:16px;padding:10px 4px;border-bottom:1px solid #14233f}
+.term b{color:#fde68a;font-size:13.5px}
+.term span{color:var(--mut);font-size:12.5px;text-align:right}
+.hidden{display:none!important}
+.foot{color:var(--mut2);font-size:12px;border-top:1px solid var(--line);padding-top:18px;margin-top:28px}
+@media(max-width:1040px){
+ .wrap{grid-template-columns:1fr}
+ aside{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--line)}
+ aside nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:5px}
+ .navbtn{flex:0 0 auto;width:auto;align-items:center}.navbtn small,.navlab{display:none}
+ main{padding:0 15px 90px}
+ .grid2,.grid3{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .hero{padding:23px 19px}
+ input[type=range]{width:100%}
+ .bar-row{grid-template-columns:86px 1fr 64px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="gg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+</defs></svg>
+<div class="wrap">
+<aside>
+  <div class="logo"><div class="badge">⬢</div>
+    <div><h1>Deployment Engineering<br><span style="color:#f0abfc">Expert Masterclass</span></h1><p>Progressive delivery · Supply-chain · K8s prod · SLOs</p></div>
+  </div>
+  <div class="ringbox">
+    <div class="rwrap">
+      <svg class="ring" viewBox="0 0 70 70"><circle class="bgc" cx="35" cy="35" r="29"/><circle class="fgc" id="ringFg" cx="35" cy="35" r="29"/></svg>
+      <b id="ringPct">0%</b>
+    </div>
+    <div><strong id="ringTxt" style="font-size:13px">Ruta Expert</strong><small id="ringSub">Progreso guardado en localStorage.</small></div>
+  </div>
+  <div class="search"><input id="q" type="search" placeholder="🔍 Buscar término experto… (burn rate, PDB, SLSA)"></div>
+  <nav id="nav" aria-label="Módulos expert"></nav>
+  <button class="reset" id="resetBtn">↺ Reiniciar progreso</button>
+  <p style="font-size:11px;color:var(--mut2);line-height:1.5;margin-top:12px">Nivel asumido: dominas CI/CD básico. Aquí solo lo difícil, lo que rompe en producción y cómo se decide con evidencia.</p>
+</aside>
+
+<main>
+<header class="hero">
+  <span class="kicker">● Expert / Staff track · Sin fundamentos básicos</span>
+  <h2>Donde el despliegue deja de ser un <span class="gr">botón</span> y pasa a ser un <span class="gr">sistema de control</span>.</h2>
+  <p>Progressive delivery con análisis estadístico, cadena de suministro firmada, Kubernetes que no se cae en medio de un rollout, migraciones de datos <i>online</i>, alertas por burn-rate multiwindow, resiliencia medida con la Ley de Little y gestión de incidentes como ingeniería — no como apagafuegos. Todo citado en documentación oficial; nada inventado.</p>
+  <div class="term-bar"><span class="c">$ kubectl argo rollouts status svc-checkout</span>
+Name: svc-checkout  Status: <span class="g">Progressing</span>  Strategy: Canary
+Step: 3/7  <span class="y">weight 25%</span>  AnalysisRun: <span class="g">Succeeded (success-rate, p95)</span>
+<span class="c"># el rollout ES un controlador con lazos de feedback, no un script</span></div>
+  <div class="herocta">
+    <button class="btn btn-p" data-go="e1">▶ Entrar a la masterclass</button>
+    <button class="btn btn-g" data-go="e6">Calculadora burn-rate (E6)</button>
+    <button class="btn btn-g" data-go="fuentes">Fuentes oficiales</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>8</b><span>módulos expert (E1–E8)</span></div>
+    <div class="stat"><b id="statL">–</b><span>lecciones profundas</span></div>
+    <div class="stat"><b id="statQ">–</b><span>escenarios de quiz nivel staff</span></div>
+    <div class="stat"><b>4</b><span>simuladores cuantitativos nuevos</span></div>
+  </div>
+</header>
+
+<!-- ============ E0 intro breve ============ -->
+<section class="module" id="e0">
+ <div class="modhead"><span class="lvl">E0 · Mentalidad</span><h3>Del pipeline lineal al lazo de control</h3>
+ <p>Si ya dominas lo básico, olvida la tubería como línea recta. En producción, desplegar es un problema de control realimentado: estado deseado, telemetría, análisis, actuadores (tráfico, réplicas) y límites de seguridad.</p></div>
+ <article class="lesson" data-lesson>
+  <h4>1. Tres ideas que cambian todo <span class="tag hot">STAFF MINDSET</span></h4>
+  <div class="grid3">
+    <div class="card"><h5>🔁 Lazo cerrado</h5><p>Un rollout moderno (Argo Rollouts, Flagger) es un <b>controlador</b>: aplica un paso, mide KPIs (tasa de éxito, latencia, saturación), decide promover/abortar y repite. El pipeline deja de “ejecutar pasos” y empieza a <b>gobernar un sistema</b>.</p></div>
+    <div class="card"><h5>🧮 Presupuesto de riesgo</h5><p>El error budget convierte la confiabilidad en una <b>moneda cuantificable</b>: cada despliegue gasta o ahorra presupuesto. Decidir “¿desplegamos?” pasa a ser aritmética sobre SLOs, no política.</p></div>
+    <div class="card"><h5>🧷 Cadena de custodia</h5><p>Cada artefacto debe poder responder: <i>¿de qué commit salió, quién lo construyó, con qué pasos, y quién lo aprobó?</i> Sin esa cadena (provenance/firmas), tu pipeline es una caja negra atracable.</p></div>
+  </div>
+  <p class="src">Fuentes: <a href="https://argo-rollouts.readthedocs.io/en/stable/" target="_blank" rel="noopener">Argo Rollouts Docs</a> · <a href="https://docs.flagger.app/main/usage/deployment-strategies" target="_blank" rel="noopener">Flagger — Deployment strategies</a> · <a href="https://sre.google/workbook/alerting-on-slos/" target="_blank" rel="noopener">Google SRE Workbook — Alerting on SLOs</a> · <a href="https://slsa.dev/spec/v1.0/about" target="_blank" rel="noopener">SLSA</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+ <article class="lesson" data-lesson>
+  <h4>2. Cómo está organizada esta masterclass</h4>
+  <ul>
+   <li><b>E1–E2</b> Arquitectura de entrega y supply-chain endurecida (donde nacen los incidentes silenciosos).</li>
+   <li><b>E3–E5</b> Progressive delivery, Kubernetes de producción y datos/APIs sin romper contratos.</li>
+   <li><b>E6–E8</b> SLOs con burn-rate real, resiliencia/capacidad (Ley de Little) e incidentes/IaC a escala.</li>
+  </ul>
+  <p>Cada lección trae código/mandos reales y verificables, trampas de producción y la fuente. Los quizzes son <b>escenarios</b>, no definiciones: si dudas, vuelve a la lección — esa fricción es el entrenamiento.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+ <div class="quiz" data-quiz><h4>🧠 Quiz E0</h4>
+  <div class="q">1. ¿Qué distingue a un rollout “controlador” de un script de despliegue clásico?</div>
+  <button class="opt" data-ok="0">Que usa YAML en vez de shell</button>
+  <button class="opt" data-ok="1">Que observa métricas tras cada paso y promueve/aborta automáticamente según umbrales</button>
+  <button class="opt" data-ok="0">Que no necesita monitoreo</button><div class="fb"></div>
+  <div class="q">2. Si el error budget está casi agotado, la decisión de despliegue profesional es…</div>
+  <button class="opt" data-ok="0">Desplegar igual: el budget es burocracia</button>
+  <button class="opt" data-ok="1">Frenar lanzamientos riesgosos y priorizar confiabilidad hasta recuperar presupuesto</button>
+  <button class="opt" data-ok="0">Subir el SLO a mano para que “sobre” presupuesto</button><div class="fb"></div>
+ </div>
+</section>
+
+<!-- ============ E1 ============ -->
+<section class="module" id="e1">
+ <div class="modhead"><span class="lvl">E1 · Arquitectura de entrega</span><h3>Trunk-based, monorepos, release trains y ciclo de vida de feature flags</h3>
+ <p>La velocidad de entrega se gana o se pierde en la estructura del repositorio y en cómo conviven versiones — mucho antes del <i>deploy</i>.</p></div>
+
+ <article class="lesson" data-lesson>
+  <h4>1. Trunk-based development y por qué las ramas largas son deuda <span class="tag">EXPERT</span></h4>
+  <p>En <b>trunk-based development</b> todo el equipo integra a una rama principal (<code>main</code>) con cambios pequeños y frecuentes; el trabajo incompleto se esconde tras <b>feature flags</b>, no tras ramas longevas. La rama larga acumula riesgo de integración: al fusionar, el conflicto semántico ya creció durante días.</p>
+  <ul>
+   <li><b>Ramas cortas (horas, no semanas)</b> + PRs pequeños: revisión real, CI rápida, bisect posible.</li>
+   <li><b>Release trains (trenes de lanzamiento)</b>: cortes periódicos (<i>release branches</i> efímeras) para estabilizar mientras <code>main</code> sigue avanzando; típico en productos con ciclos de QA/soporte. La rama de release <b>nace tarde y muere pronto</b>; si vive meses, has reinventado el problema.</li>
+   <li><b>CODEOWNERS + reglas de protección</b>: ningún merge a <code>main</code> sin revisión del dueño del área, checks obligatorios y —crítico— <b>prohibido el merge directo</b> incluso para admins en repos sensibles.</li>
+   <li><b>Commits atómicos y mensajes útiles</b>: cuando un canary aborta a las 3 a.m., el <code>git log</code> es tu primera herramienta forense.</li>
+  </ul>
+  <p class="src">Fuentes: <a href="https://trunkbaseddevelopment.com/" target="_blank" rel="noopener">trunkbaseddevelopment.com</a> · <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-branch-protection" target="_blank" rel="noopener">GitHub — Branch protection</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>2. Monorepo vs. polyrepo: trade-offs reales, no moda</h4>
+  <table><tr><th>Dimensión</th><th>Monorepo (un repo, muchos servicios)</th><th>Polyrepo (repo por servicio)</th></tr>
+  <tr><td>Refactor cruzado</td><td>Un PR cambia API + consumidores a la vez: atomicidad real</td><td>Coordinación entre repos; versiones intermedias incompatibles</td></tr>
+  <tr><td>CI a escala</td><td>Necesitas <b>test selection</b> por grafo de dependencias y caché remota, o CI explota</td><td>CI por repo simple, pero duplicas pipelines y plantillas</td></tr>
+  <tr><td>Permisos/ownership</td><td>CODEOWNERS por ruta; riesgo: todo el mundo “ve” todo</td><td>Aislamiento natural por repo</td></tr>
+  <tr><td>Versionado</td><td>Versiones independientes por servicio con <i>changesets</i>/tags por path, o versión global si despliegan juntos</td><td>SemVer por repo, natural</td></tr></table>
+  <div class="def"><b>Impacted-tests / test selection:</b> en escala, correr <i>toda</i> la suite en cada PR es inviable. Las herramientas de <i>test intelligence</i> seleccionan tests basándose en el grafo de dependencias código→tests y en históricos de fallo. Trade-off honesto: <b>riesgo de falsos negativos</b> si el grafo está incompleto; por eso se combina con una suite completa <i>nightly</i> y con gates de cobertura de cambios. <span style="color:#fcd34d">⚠️ La eficacia concreta depende de la herramienta/datos propios: pilótalo midiendo escapes a producción, no creas porcentajes de folleto.</span></div>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>3. Feature flags: el ciclo de vida completo (y la deuda que nadie quiere pagar)</h4>
+  <p>Un flag maduro se gobierna como cualquier activo de producción:</p>
+  <ul>
+   <li><b>Creación:</b> nombre con intención y dueño (<code>checkout/new-pricing-v2</code>, owner en la plataforma), tipo: <i>release</i> (activar función), <i>experiment</i> (A/B), <i>kill switch</i> (apagado de emergencia), <i>operational</i> (migración interna).</li>
+   <li><b>Evaluación en el cliente:</b> la lógica de targeting vive en el servicio de flags o en SDKs con caché; ojo con la <b>latencia de propagación</b> y con evaluar flags en caches locales viejas durante un incidente.</li>
+   <li><b>Limpieza:</b> flag 100% con evidencia → se retira el código viejo en un PR dedicado. Flags viejos = caminos de código invisibles que nadie testea y que explotan en el peor rollout.</li>
+   <li><b>Kill switches con semántica segura:</b> apagar el flag debe dejar el sistema en un estado <i>probado</i> (el camino “viejo”), no en un camino que lleva meses sin ejercitarse.</li>
+  </ul>
+  <p class="src">Fuentes: <a href="https://martinfowler.com/bliki/FeatureFlag.html" target="_blank" rel="noopener">Fowler — FeatureFlag</a> · <a href="https://martinfowler.com/bliki/FlagAsTechDebt.html" target="_blank" rel="noopener">Fowler — Flags as Technical Debt</a> (patrón descrito por Fowler/equipo de ThoughtWorks).</p>
+  <div class="warn"><b>Trampa experta:</b> un <i>kill switch</i> nunca probado es un placebo. Si al apagarlo cambian comportamiento, datos y dependencias, ensáyalo como un rollback: en staging, con tráfico, cronometrado.</div>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <div class="quiz" data-quiz><h4>🧠 Quiz E1 — Escenarios</h4>
+  <div class="q">1. Tu equipo trabaja 3 semanas en una rama gigante y el merge rompe producción dos veces. La corrección estructural es…</div>
+  <button class="opt" data-ok="0">Pedir “más cuidado” al fusionar</button>
+  <button class="opt" data-ok="1">Trunk-based: PRs pequeños a main temprano, trabajo incompleto tras flags, release branch corta si hace falta estabilizar</button>
+  <button class="opt" data-ok="0">Prohibir los PRs y subir directo a main</button><div class="fb"></div>
+  <div class="q">2. Un monorepo sin <i>test selection</i> ni caché hace CI de 50 min por PR. El síntoma real es…</div>
+  <button class="opt" data-ok="1">El equipo deja de integrar seguido → reaparece el riesgo de la rama larga, solo que ahora “en el pipeline”</button>
+  <button class="opt" data-ok="0">Ninguno: la lentitud es neutra</button>
+  <button class="opt" data-ok="0">Hay que borrar tests</button><div class="fb"></div>
+  <div class="q">3. Un flag lleva 8 meses al 100% y su código “viejo” sigue ahí “por si acaso”. Diagnóstico senior:</div>
+  <button class="opt" data-ok="0">Es gratis tenerlo: robustez extra</button>
+  <button class="opt" data-ok="1">Deuda de flags: camino no ejercitado, superficie de ataque y confusión en incidentes; se retira con PR dedicado</button>
+  <button class="opt" data-ok="0">Hay que subirlo al 200%</button><div class="fb"></div>
+ </div>
+</section>
+
+<!-- ============ E2 ============ -->
+<section class="module" id="e2">
+ <div class="modhead"><span class="lvl">E2 · Supply-chain</span><h3>Pipeline endurecido: OIDC, pinning por SHA, SLSA, SBOM y runners efímeros</h3>
+ <p>La superficie de ataque moderna no es tu app: es tu pipeline. Atacantes reales han comprometido acciones de terceros y runners mal aislados. Esto es ingeniería de seguridad aplicada al despliegue.</p></div>
+
+ <article class="lesson" data-lesson>
+  <h4>1. Identidad efímera: OIDC en vez de secretos longevos</h4>
+  <p>Patrón de oro: el job pide un <b>token OIDC de corta vida</b> con el claim de su identidad (repo, rama, workflow) y lo cambia por credenciales temporales en la nube (rol IAM/GCP workload identity). <b>Nada de claves AWS en <code>secrets.*</code> viviendo 90 días.</b></p>
+<pre><span class="c"># GitHub Actions → AWS vía OIDC (ejemplo didáctico, nombres según tu proveedor)</span>
+<span class="v">permissions:</span>
+  <span class="v">id-token: write</span>     <span class="c"># habilita pedir el JWT OIDC</span>
+  <span class="v">contents: read</span>      <span class="c"># mínimo privilegio por defecto</span>
+<span class="v">jobs:</span>
+  <span class="g">deploy:</span>
+    <span class="v">steps:</span>
+      - <span class="v">uses:</span> <span class="y">aws-actions/configure-aws-credentials@<SHA-PINNEADO></span>
+        <span class="v">with:</span>
+          <span class="v">role-to-assume:</span> arn:aws:iam::…:role/deploy-staging
+          <span class="v">aws-region:</span> us-east-1</pre>
+  <ul>
+   <li><b>Condiciona el rol</b> al <code>sub</code> del token: repo + rama/entorno exactos. Un PR externo no debe poder asumir el rol de producción.</li>
+   <li><b>Pinning por SHA completo</b> de acciones de terceros (<code>actions/checkout@<40-char-SHA> # v4.x</code>): los tags son mutables; un mantenedor comprometido puede re-apuntar <code>v4</code> a código malicioso. Dependabot puede mantener los SHA actualizados.</li>
+   <li><b>Permisos por job, no por workflow</b>: <code>permissions: {}</code> por defecto y se abre solo lo necesario (<code>packages: write</code> solo en el job que publica).</li>
+  </ul>
+  <p class="src">Fuentes: <a href="https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect" target="_blank" rel="noopener">GitHub — OIDC</a> · <a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions" target="_blank" rel="noopener">GitHub — Security hardening</a> · <a href="https://aws.amazon.com/blogs/security/use-iam-roles-to-connect-github-actions-to-aws/" target="_blank" rel="noopener">AWS Blog — IAM roles for GitHub Actions</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>2. Provenance SLSA, firmas (Sigstore/Cosign) y SBOM</h4>
+  <p><b>SLSA</b> (Supply-chain Levels for Software Artifacts) define niveles/strands de garantías. En su <i>Build Track</i> v1.0: <b>L1</b> provenance no firmada (documenta cómo se construyó), <b>L2</b> provenance firmada generada por un servicio de build alojado, <b>L3</b> servicio de build endurecido contra manipulación <i>durante</i> el build. <span class="src">(Definiciones: <a href="https://slsa.dev/spec/v1.0/about" target="_blank" rel="noopener">slsa.dev/spec/v1.0</a>; consulta la versión vigente, el marco evoluciona.)</span></p>
+  <ul>
+   <li><b>Attestation/provenance:</b> documento firmado que liga artefacto ↔ commit ↔ builder ↔ parámetros. Verificable en el punto de despliegue: “solo despliego imágenes con provenance válida de mi builder”.</li>
+   <li><b>Firma de artefactos</b> (p. ej. <b>Cosign/Sigstore</b>): firmas keyless vía OIDC con transparencia (Rekor) — el verificador no necesita gestionar claves eternas del CI.</li>
+   <li><b>SBOM</b> (formato <b>SPDX</b> o <b>CycloneDX</b>): inventario de componentes del artefacto; ante una CVE nueva respondes “¿estamos afectados?” en minutos, no con arqueología.</li>
+   <li><b>Verificación en admisión:</b> políticas (Kyverno/OPA Gatekeeper) que rechazan pods con imágenes sin firma/provenance en namespaces de producción — la cadena se hace cumplir donde importa: al desplegar.</li>
+  </ul>
+  <p class="src">Fuentes: <a href="https://slsa.dev/spec/v1.0/about" target="_blank" rel="noopener">SLSA v1.0</a> · <a href="https://docs.sigstore.dev/cosign/verifying/verify/" target="_blank" rel="noopener">Sigstore Cosign — Verify</a> · <a href="https://cyclonedx.org/capabilities/sbom/" target="_blank" rel="noopener">CycloneDX — SBOM</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>3. Runners: el punto débil que casi nadie audita</h4>
+  <div class="grid2">
+   <div class="card"><h5>⚠️ Runners self-hosted persistentes</h5><ul><li>Un job de un <b>fork/PR externo</b> puede ejecutar código arbitrario en tu runner si lo expones ingenuamente.</li><li>Un runner comprometido <b>sobrevive</b> entre jobs: puede robar tokens de jobs siguientes en la misma máquina.</li><li>Mitigación: runners <b>efímeros, desechables por job</b> (VM/contenedor just-in-time), red segmentada, sin credenciales de producción en el agente.</li></ul></div>
+   <div class="card"><h5>✅ Builders reproducibles/herméticos</h5><ul><li>Builds que no dependen de red abierta ni del estado previo de la máquina; <b>inputs fijados</b> (lockfiles, digests).</li><li><b>Artefactos por digest</b> (<code>imagen@sha256:…</code>), jamás <code>:latest</code> en producción.</li><li>Escaneos <b>bloqueantes</b> en CI: dependencias (SCA), secretos filtrados, imagen (CVE), SAST según stack — con política de severidad y excepciones con dueño y caducidad.</li></ul></div>
+  </div>
+  <div class="warn"><b>Regla experta:</b> todo PR de terceros corre con privilegios mínimos (sin secretos, sin <code>pull_request_target</code> tocando código del fork sin revisión). El historial de incidentes reales de supply-chain (p. ej. acciones comprometidas re-apuntando tags) existe precisamente porque esto se subestimaba. Consulta las guías de hardening vigentes de tu proveedor de CI antes de exponer runners.</div>
+  <p class="src">Fuentes: <a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions" target="_blank" rel="noopener">GitHub — Hardening runners</a> · <a href="https://kubernetes.io/docs/concepts/security/policy-enforcement/" target="_blank" rel="noopener">K8s — Policy enforcement (OPA/Kyverno)</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <div class="quiz" data-quiz><h4>🧠 Quiz E2</h4>
+  <div class="q">1. ¿Por qué OIDC supera a guardar <code>AWS_ACCESS_KEY_ID</code> como secreto eterno?</div>
+  <button class="opt" data-ok="0">Es más rápido de copiar</button>
+  <button class="opt" data-ok="1">Credenciales de minutos, ligadas a repo/rama/job verificables; si se filtran, expiran solas y el rol se condiciona por claims</button>
+  <button class="opt" data-ok="0">Porque no requiere permisos</button><div class="fb"></div>
+  <div class="q">2. Una acción de terceros se referencia como <code>@v4</code>. El riesgo experto es…</div>
+  <button class="opt" data-ok="1">El tag es mutable: compromiso del upstream puede re-apuntarlo; se pinnea por SHA completo de commit</button>
+  <button class="opt" data-ok="0">Ninguno, v4 es inmutable por definición</button>
+  <button class="opt" data-ok="0">Solo es un problema estético</button><div class="fb"></div>
+  <div class="q">3. Ante una CVE crítica nueva en una librería transitiva, ¿qué activo te dice en minutos si estás expuesto?</div>
+  <button class="opt" data-ok="0">El changelog del repo</button>
+  <button class="opt" data-ok="0">Preguntar por chat a cada equipo</button>
+  <button class="opt" data-ok="1">El SBOM del artefacto desplegado (SPDX/CycloneDX), cruzado con el aviso</button><div class="fb"></div>
+ </div>
+</section>
+
+<!-- ============ E3 ============ -->
+<section class="module" id="e3">
+ <div class="modhead"><span class="lvl">E3 · Progressive Delivery</span><h3>Argo Rollouts / Flagger, traffic shaping y análisis que decide (no que decora)</h3>
+ <p>La diferencia entre “canary con gráfico bonito” y progressive delivery real: un <code>AnalysisRun</code> con métricas, umbrales y consecuencias automáticas.</p></div>
+
+ <article class="lesson" data-lesson>
+  <h4>1. Anatomía de un Rollout canary con análisis</h4>
+  <p><b>Argo Rollouts</b> sustituye al <i>Deployment</i> y añade estrategias <code>canary</code>/<code>blueGreen</code>, <b>steps</b> de tráfico (5% → 25% → 50%…), <b>AnalysisTemplates</b> (consultas Prometheus/web/job con <code>successCondition</code> y umbrales) y <b>Experiments</b> (tráfico a una versión para medir sin promover). <b>Flagger</b> hace lo propio con un CRD <code>Canary</code>: desplaza peso gradualmente midiendo KPIs y promueve/aborta según <code>analysis.interval/threshold/maxWeight</code>.</p>
+<pre><span class="c"># Argo Rollouts — esqueleto didáctico (ajusta métricas a tu stack)</span>
+<span class="v">kind:</span> Rollout
+<span class="v">spec:</span>
+  <span class="v">strategy:</span>
+    <span class="v">canary:</span>
+      <span class="v">steps:</span>
+        - <span class="v">setWeight:</span> 5
+        - <span class="v">pause:</span> {duration: 5m}          <span class="c"># ventana de observación</span>
+        - <span class="v">setWeight:</span> 25
+        - <span class="v">setWeight:</span> 50
+        - <span class="v">setWeight:</span> 100
+      <span class="v">analysis:</span>
+        <span class="v">templates:</span> [{templateName: success-rate-and-p95}]
+        <span class="v">startingStep:</span> 2               <span class="c"># analizar desde el 25%</span></pre>
+  <ul>
+   <li><b>Traffic shaping:</b> el peso se aplica en el Ingress/Service Mesh (Istio <code>VirtualService</code>, NGINX, Gateway API). Sin ese actuador, el “%” es cosmético.</li>
+   <li><b>Atribución correcta:</b> las métricas del AnalysisRun deben poder separar <code>version=canary</code> vs <code>version=stable</code> (labels <code>pod-template-hash</code> o labels de servicio mesh). Mezclarlas invalida la comparación.</li>
+   <li><b>Abort automático:</b> <code>failureLimit</code>/checks fallidos → el controlador revierte el tráfico. Tu trabajo es definir umbrales con base en SLOs, no en intuición.</li>
+  </ul>
+  <p class="src">Fuentes: <a href="https://argo-rollouts.readthedocs.io/en/stable/features/canary/" target="_blank" rel="noopener">Argo Rollouts — Canary strategy</a> · <a href="https://argo-rollouts.readthedocs.io/en/stable/features/analysis/" target="_blank" rel="noopener">Argo Rollouts — Analysis</a> · <a href="https://docs.flagger.app/main/usage/deployment-strategies" target="_blank" rel="noopener">Flagger — Deployment strategies</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>2. Diseño del análisis: qué medir, con qué ventana, con qué umbral</h4>
+  <table><tr><th>Señal</th><th>Por qué</th><th>Trampa</th><th>Umbral sensato (punto de partida)</th></tr>
+  <tr><td>Tasa de éxito HTTP 5xx</td><td>Impacto directo en usuario</td><td>Ventana corta → ruido en bajo tráfico</td><td>Comparar Δ canary−stable; abortar si canary &gt; stable + margen sostenido</td></tr>
+  <tr><td>Latencia p95/p99</td><td>Degradaciones silenciosas (sin errores)</td><td>p99 ruidoso con poco tráfico</td><td>p95 con ventana ≥5 min y mínimo de muestras</td></tr>
+  <tr><td>Saturación (CPU/mem, cola, errores DB)</td><td>Predice cascadas antes del error</td><td>Confundir batch con ruta interactiva</td><td>Separar rutas críticas/slow por bucket SLO</td></tr>
+  <tr><td>Negocios : conversión/checkout OK</td><td>La métrica que le importa al CFO</td><td>Estacionalidad y experimentos simultáneos</td><td>Señal secundaria, nunca único gate</td></tr></table>
+  <ul>
+   <li><b>Mínimo de muestras:</b> con 3 peticiones al 5% no hay estadística que valga. AnalysisTemplates serios exigen volumen o extienden la ventana.</li>
+   <li><b>Warmup ≠ fallo:</b> JITs, cachés frías y pools vacíos degradan los primeros minutos: la <i>startingStep</i> y <code>pause</code> iniciales existen para no abortar por arranque.</li>
+   <li><b>Dwell time (tiempo por paso):</b> debe cubrir varios intervalos de scrape y un ciclo de negocio representativo; un canary de 60 s “porque es rápido” es teatro.</li>
+  </ul>
+  <div class="def"><b>Experimentos en Argo Rollouts:</b> desvías tráfico a la versión nueva solo para <i>medir</i> (p. ej. latencia sin promover). Útil para validar optimizaciones antes de apostar el release entero.</div>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>3. Más allá del %: header/cookie canary y despliegues por cohorte</h4>
+  <ul>
+   <li><b>Canary por header/cookie</b> (Istio <code>VirtualService</code>, NGINX): solo usuarios internos/QA o una cohorte reciben v2 con el 100% de <i>sus</i> peticiones — imprescindible para probar flujos con estado/sesión completos, que un % aleatorio rompe (un usuario alternaría v1/v2 por petición).</li>
+   <li><b>Consistencia de sesión:</b> si tu app usa sesión en memoria local, un canary por % sin sticky routing crea bugs fantasma. Solución experta: sesiones externas (Redis/signed cookie) o afinidad por sesión durante el rollout.</li>
+   <li><b>Blue/Green con análisis:</b> <code>autoPromotionSeconds</code> y preview/promote en Argo Rollouts combinan corte instantáneo con verificación <i>antes</i> del corte (AnalysisRun sobre el servicio preview).</li>
+  </ul>
+  <p class="src">Fuentes: <a href="https://argo-rollouts.readthedocs.io/en/stable/features/bluegreen/" target="_blank" rel="noopener">Argo Rollouts — BlueGreen</a> · <a href="https://istio.io/latest/docs/reference/config/networking/virtual-service/" target="_blank" rel="noopener">Istio — VirtualService (traffic shaping)</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <div class="quiz" data-quiz><h4>🧠 Quiz E3</h4>
+  <div class="q">1. Tu AnalysisRun compara la tasa de error <i>global</i> del servicio (sin separar versión). El problema es…</div>
+  <button class="opt" data-ok="1">Mezclas canary y stable: el error de v2 se diluye y el análisis no puede atribuir ni decidir bien</button>
+  <button class="opt" data-ok="0">Ninguno: global es más representativo</button>
+  <button class="opt" data-ok="0">Solo importa el p99</button><div class="fb"></div>
+  <div class="q">2. Un canary aborta siempre a los 40 segundos por latencia alta, pero en estable iba bien. Hipótesis experta primera:</div>
+  <button class="opt" data-ok="0">Siempre es la versión nueva: bórrala</button>
+  <button class="opt" data-ok="1">Efecto warmup/caché fría + ventana sin mínimo de muestras: ajusta startingStep/pausa y exige volumen antes de juzgar</button>
+  <button class="opt" data-ok="0">Sube el % al 100% para “diluir” el warmup</button><div class="fb"></div>
+  <div class="q">3. Necesitas probar un flujo completo de checkout con estado en una cohorte interna. La técnica adecuada es…</div>
+  <button class="opt" data-ok="0">Canary 5% aleatorio por petición</button>
+  <button class="opt" data-ok="1">Enrutado por header/cookie a v2 para esa cohorte, con sesiones consistentes</button>
+  <button class="opt" data-ok="0">Shadow con escrituras reales</button><div class="fb"></div>
+ </div>
+</section>
+
+<!-- ============ E4 ============ -->
+<section class="module" id="e4">
+ <div class="modhead"><span class="lvl">E4 · Kubernetes en producción</span><h3>Probes, PDB, apagado elegante, HPA y las caídas que no salen en el tutorial</h3>
+ <p>La mitad de los “misterios” de rollout son semántica de Kubernetes aplicada sin entender. Aquí está la semántica completa.</p></div>
+
+ <article class="lesson" data-lesson>
+  <h4>1. Probes bien colocados (y el outage que causa una probe mal puesta)</h4>
+  <ul>
+   <li><b>startupProbe:</b> mientras no pase, <i>deshabilita</i> liveness/readiness. Para apps lentas en arrancar: evita que liveness las mate en bucle (<i>crashloop</i> por impaciencia).</li>
+   <li><b>readinessProbe:</b> <i>no listo → fuera del Service</i>, pero el pod <b>no se reinicia</b>. Si tu readiness depende de una dependencia caída (BD), todos los pods salen del balanceador a la vez: <i>thundering herd</i> contra el servicio recuperándose.</li>
+   <li><b>livenessProbe:</b> reinicia el pod si está “muerto por dentro” (deadlock). <b>Nunca</b> dependas de red/dependencias externas en liveness: reiniciarás pods sanos en cascada.</li>
+   <li><b>Endpoints vs. readiness:</b> el endpoint se retira al fallar readiness <i>y</i> al terminar el pod; el tráfico puede seguir llegando unos instantes (propagación kube-proxy/iptables). Diseña apagado elegante (abajo).</li>
+  </ul>
+<pre><span class="c"># Patrón sensato (ajusta tiempos a tu app real)</span>
+<span class="v">readinessProbe:</span> { httpGet: {path: /readyz, port: 8080}, periodSeconds: 5, failureThreshold: 3 }
+<span class="v">livenessProbe:</span>  { httpGet: {path: /healthz, port: 8080}, periodSeconds: 10, failureThreshold: 3 }
+<span class="v">startupProbe:</span>   { httpGet: {path: /healthz, port: 8080}, periodSeconds: 5, failureThreshold: 12 } <span class="c"># hasta ~60s</span></pre>
+  <p class="src">Fuente: <a href="https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/" target="_blank" rel="noopener">K8s — Configure liveness, readiness and startup probes</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>2. Apagado elegante: terminationGracePeriodSeconds, preStop y drenaje</h4>
+  <p>Al borrar un pod, Kubernetes: (1) lo quita de los endpoints, (2) ejecuta hooks <code>preStop</code>, (3) envía <b>SIGTERM</b>, (4) espera <code>terminationGracePeriodSeconds</code> (default 30 s) y (5) envía <b>SIGKILL</b>. Los incidentes nacen en los huecos:</p>
+  <ul>
+   <li><b>preStop para drenar:</b> <code>sleep</code> corto tras SIGTERM implícito (vía hook) para dar tiempo a que kube-proxy/Ingress retire el endpoint antes de cerrar conexiones. En la práctica: la app deja de aceptar, termina las en curso y sale antes del SIGKILL.</li>
+   <li><b>NATURAL termination:</b> la app debe capturar SIGTERM: dejar de aceptar trabajo nuevo, <i>drain</i> requests en vuelo, cerrar pools, salir. Si tu framework no lo hace, un rollout = errores 502 intermitentes “sin causa”.</li>
+   <li><b>Presupuesto de tiempo:</b> <code>terminationGracePeriodSeconds</code> ≥ (drenaje real + margen). Un <code>preStop: sleep 20</code> con grace de 10 s es un SIGKILL disfrazado.</li>
+  </ul>
+  <p class="src">Fuente: <a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination" target="_blank" rel="noopener">K8s — Pod lifecycle: termination</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>3. Disponibilidad durante cambios: PDB, <i>voluntary vs involuntary disruptions</i> y maxUnavailable</h4>
+  <ul>
+   <li><b>PodDisruptionBudget (PDB):</b> limita <i>disrupciones voluntarias</i> (drenajes de nodo, borrados manuales vía Eviction API): <code>minAvailable</code> o <code>maxUnavailable</code>. <b>No</b> te protege de fallos involuntarios (nodo cae, OOMKill): para eso, réplicas y topología.</li>
+   <li><b>Rolling update y PDB deben casar:</b> <code>maxUnavailable: 0</code> + <code>maxSurge</code> ≥1 + PDB coherente = rollout sin bajar de capacidad; PDB imposible de cumplir = rollout/nodo <i>atascado</i> (el drenaje se niega: <code>Cannot evict pod</code>). Síntoma clásico de “el despliegue se quedó a medias”.</li>
+   <li><b>HPA (Horizontal Pod Autoscaler):</b> escala por métricas (CPU, memoria, métricas custom/Prometheus). Detalles que rompen en producción: escalar por CPU con <i>requests</i> mal puestos (el ratio manda), estabilización (<code>stabilizationWindowSeconds</code>) para no oscilar, y que HPA <b>no</b> arregla un pod con <code>OOMKilled</code> por límite de memoria mal calculado.</li>
+   <li><b>QoS y requests/limits:</b> <i>Guaranteed</i> (requests=limits) vs <i>Burstable</i> vs <i>BestEffort</i>: bajo presión de nodo, el kernel mata primero a BestEffort/Burstable con más uso sobre request. Tus límites de memoria son un contrato: excederlos = OOMKill, no “ir más lento”.</li>
+   <li><b>Topology spread / anti-affinity pod-relative:</b> réplicas en el mismo nodo = mismo destino. <code>topologySpreadConstraints</code> reparte por zona/nodo y sobrevive a la pérdida de un nodo/Zona.</li>
+  </ul>
+<pre><span class="c"># PDB mínimo coherente con 3 réplicas y rollout sin bajar de 2 disponibles</span>
+<span class="v">apiVersion:</span> policy/v1
+<span class="v">kind:</span> PodDisruptionBudget
+<span class="v">spec:</span>
+  <span class="v">minAvailable:</span> 2
+  <span class="v">selector:</span> { matchLabels: { app: checkout } }</pre>
+  <p class="src">Fuentes: <a href="https://kubernetes.io/docs/tasks/run-application/configure-pdb/" target="_blank" rel="noopener">K8s — Configure a PDB</a> · <a href="https://kubernetes.io/docs/autoscaling/horizontal-pod-autoscaler/" target="_blank" rel="noopener">K8s — HPA</a> · <a href="https://kubernetes.io/docs/tasks/configure-pod-container/quality-service-pod/" target="_blank" rel="noopener">K8s — QoS classes</a>.</p>
+  <div class="warn"><b>Anti-patrón letal:</b> <code>resources.limits.memory</code> puesto “a ojo” justo por encima del RSS actual. El primer pico (GC, caché, batch) = OOMKill en bucle durante el rollout, justo cuando <code>maxSurge</code> crea pods nuevos. Dimensiona con datos de producción percentiles altos, no con el mínimo observado.</div>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <div class="quiz" data-quiz><h4>🧠 Quiz E4</h4>
+  <div class="q">1. Durante un rollout aparecen 502 intermitentes aunque los pods nuevos están “ready”. Primera hipótesis experta:</div>
+  <button class="opt" data-ok="1">Apagado no elegante: SIGTERM sin drenaje / grace demasiado corto frente al preStop; conexiones en vuelo mueren con SIGKILL</button>
+  <button class="opt" data-ok="0">Falta de CPU en el clúster seguro</button>
+  <button class="opt" data-ok="0">El PDB está mal escrito, seguro</button><div class="fb"></div>
+  <div class="q">2. El drenaje de un nodo se niega repetidamente (<code>Cannot evict pod… PDB</code>) y el rollout queda a medias. ¿Qué revisar primero?</div>
+  <button class="opt" data-ok="0">Reiniciar el nodo a la fuerza</button>
+  <button class="opt" data-ok="1">Coherencia entre réplicas, minAvailable/maxUnavailable del PDB y parámetros del rollout (maxSurge/maxUnavailable)</button>
+  <button class="opt" data-ok="0">Borrar el PDB sin entenderlo</button><div class="fb"></div>
+  <div class="q">3. Tu livenessProbe hace ping a la base de datos. Si la BD se degrada…</div>
+  <button class="opt" data-ok="0">Nada: es la mejor práctica</button>
+  <button class="opt" data-ok="1">Reiniciarás pods sanos en cascada (liveness debe medir solo el proceso local; dependencias van en readiness/métricas)</button>
+  <button class="opt" data-ok="0">Kubernetes escala automáticamente</button><div class="fb"></div>
+ </div>
+</section>
+
+<!-- ============ E5 ============ -->
+<section class="module" id="e5">
+ <div class="modhead"><span class="lvl">E5 · Datos y APIs</span><h3>Migraciones online (expand-contract), contratos API y compatibilidad real</h3>
+ <p>El código se revierte en segundos; los datos, no. Por eso el despliegue de datos es una disciplina aparte con sus propios despliegues en fases.</p></div>
+
+ <div class="sim">
+  <h4>🎮 Simulador E5 — Expand → Migrate → Contract, paso a paso</h4>
+  <p>Escenario: renombras <code>users.email</code> a <code>users.email_address</code> en producción sin downtime. Avanza y observa qué versión de código puede correr en cada fase. La regla: <b>en cada instante, todo el código desplegado (v1 y v2) debe funcionar con el esquema presente</b>.</p>
+  <div class="stepper" id="ecSteps">
+    <div class="stp"><b>1 · Expand</b><span>columna nueva nullable + dual-write</span></div><div class="arr">→</div>
+    <div class="stp"><b>2 · Backfill</b><span>rellenar email_address por lotes</span></div><div class="arr">→</div>
+    <div class="stp"><b>3 · Switch reads</b><span>leer de la nueva; escribir en ambas</span></div><div class="arr">→</div>
+    <div class="stp"><b>4 · Contract</b><span>quitar escritura vieja y columna antigua</span></div>
+  </div>
+  <div class="controls">
+    <button class="btn btn-p" id="ecNext">▶ Avanzar fase</button>
+    <button class="btn btn-g" id="ecReset">↺ Reiniciar</button>
+    <span id="ecMsg" style="color:#fcd34d;font-size:13px;font-weight:700">Estado inicial: solo <code>email</code>. v1 corre sola. Seguro revertir.</span>
+  </div>
+ </div>
+
+ <article class="lesson" data-lesson>
+  <h4>1. Expand-contract en profundidad (incluye índices y locks)</h4>
+  <ul>
+   <li><b>Expand:</b> añade lo nuevo <i>compatible</i> (columna nullable, índice nuevo construido <code>CONCURRENTLY</code> en PostgreSQL para no bloquear escrituras). El código nuevo escribe en ambos sitios (<i>dual-write</i>) y lee de donde ya sea seguro.</li>
+   <li><b>Migrate/backfill:</b> relleno por <b>lotes pequeños con pausa</b> (throttling) para no saturar I/O ni replicación; idempotente y reanudable. En tablas gigantes, esto es un job de horas: diseña para reanudar, no para “salir bien”.</li>
+   <li><b>Contract:</b> solo cuando <b>ninguna</b> versión desplegada usa lo viejo (incluye jobs, scripts, BI/reportes olvidados). Borrar la columna antes = romper al rollback.</li>
+   <li><b>Online schema change (MySQL):</b> herramientas tipo <code>gh-ost</code>/<code>pt-online-schema-change</code> copian a tabla nueva con triggers/binlog y cortan con un lock brevísimo. El principio es el mismo: <i>nunca un ALTER bloqueante largo en horario de tráfico</i>.</li>
+  </ul>
+  <div class="def"><b>Compatibilidad N/N-1 como invariante de despliegue:</b> durante cualquier rollout conviven v1 y v2. Si v2 escribe datos que v1 no entiende (o viceversa), el rollback deja de ser una opción. Por eso “la migración va en el mismo PR que el código” solo es seguro si sigue expand-contract.</div>
+  <p class="src">Fuentes: <a href="https://www.postgresql.org/docs/current/sql-createindex.html" target="_blank" rel="noopener">PostgreSQL — CREATE INDEX CONCURRENTLY</a> · <a href="https://github.com/github/gh-ost" target="_blank" rel="noopener">GitHub — gh-ost (README)</a> · <a href="https://martinfowler.com/bliki/ParallelChange.html" target="_blank" rel="noopener">Fowler — ParallelChange</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>2. Compatibilidad de APIs: versionado y contratos verificables</h4>
+  <ul>
+   <li><b>Versionado:</b> URL (<code>/v1/</code>), header/media-type o query — el mecanismo importa menos que la <b>política de deprecación</b>: ventana, señales de uso de clientes viejos, fecha de apagado y comunicación. Un “v2” sin plan de baja de v1 es deuda con fecha.</li>
+   <li><b>Cambios compatibles:</b> añadir campos opcionales (lectores deben ignorar lo desconocido), no renombrar/eliminar, no endurecer validaciones sin fase previa de solo-métrica (<i>warn mode</i>).</li>
+   <li><b>Consumer-Driven Contracts (Pact y similares):</b> el consumidor declara el contrato esperado; el proveedor lo verifica en CI y el broker decide si un despliegue es seguro <i>para todos los consumidores desplegados</i>. Convierte “espero que no rompa nada” en un gate.</li>
+   <li><b>Schema registries (Avro/Protobuf/JSON Schema):</b> compatibilidad <i>backward/forward</i> verificada en el registro antes de publicar un esquema nuevo; un campo <code>required</code> nuevo sin default rompe consumidores viejos en silencio hasta las 3 a.m.</li>
+  </ul>
+  <p class="src">Fuentes: <a href="https://docs.pact.io/" target="_blank" rel="noopener">Pact Docs</a> · <a href="https://www.confluent.io/blog/schema-registry-backward-compatibility-checking/" target="_blank" rel="noopener">Confluent — Schema Registry compatibility (conceptos)</a>. <span style="color:#fcd34d">⚠️ Verifica la política exacta (backward/full…) en la doc de tu registro concreto.</span></p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>3. Eventos y streaming: el contrato que nadie versiona (hasta que rompe)</h4>
+  <ul>
+   <li>Los <b>eventos</b> son APIs persistentes: un consumidor puede leerlos meses después. Cambiar un campo = migración expand-contract sobre el <i>topic</i> (nuevo esquema compatible → productores duales → consumidores migrados → esquema viejo retirado).</li>
+   <li><b>Idempotencia y orden:</b> reintentos y replays son normales; consumidores deben ser idempotentes (<i>dedupe keys</i>) y tolerar reordenamiento salvo garantía explícita por partición/clave.</li>
+   <li><b>CDC (Change Data Capture)</b> hacia buscadores/analítica: el esquema de destino debe versionarse igual que el de origen; un rename en origen sin plan rompe dashboards “mágicamente” un día después.</li>
+  </ul>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <div class="quiz" data-quiz><h4>🧠 Quiz E5</h4>
+  <div class="q">1. En pleno rollout canary, v2 añade un campo <code>required</code> nuevo a una tabla. El rollback a v1…</div>
+  <button class="opt" data-ok="0">Funciona igual de bien</button>
+  <button class="opt" data-ok="1">Puede romper: v1 no escribe ese campo y v2 (o datos) lo exige; por eso expand va primero y contract al final</button>
+  <button class="opt" data-ok="0">Solo importa si hay backup</button><div class="fb"></div>
+  <div class="q">2. Un <code>CREATE INDEX</code> normal en PostgreSQL sobre una tabla caliente…</div>
+  <button class="opt" data-ok="0">Es instantáneo por definición</button>
+  <button class="opt" data-ok="1">Bloquea escrituras durante la construcción; se usa CONCURRENTLY (fuera de transacción) para producción</button>
+  <button class="opt" data-ok="0">Se hace en horario pico para calentar</button><div class="fb"></div>
+  <div class="q">3. ¿Qué aporta un broker de contratos estilo Pact que no da un test unitario del proveedor?</div>
+  <button class="opt" data-ok="1">Verifica compatibilidad contra contratos reales de <i>consumidores desplegados</i> y bloquea el despliegue si rompen</button>
+  <button class="opt" data-ok="0">Escribe la documentación sola</button>
+  <button class="opt" data-ok="0">Elimina la necesidad de versionar APIs</button><div class="fb"></div>
+ </div>
+</section>
+
+<!-- ============ E6 ============ -->
+<section class="module" id="e6">
+ <div class="modhead"><span class="lvl">E6 · SLOs cuantitativos</span><h3>Burn-rate multiwindow real, percentiles sin autoengaño y cardinalidad</h3>
+ <p>La tabla y las fórmulas de esta sección salen literalmente del <i>Google SRE Workbook</i>, cap. 5. No son “recomendaciones”: son aritmética de presupuesto.</p></div>
+
+ <div class="sim">
+  <h4>🎮 Calculadora burn-rate — SLO 99,9% sobre 30 días (SRE Workbook, Tabla 5-8)</h4>
+  <p>Burn rate = <b>tasa de error observada ÷ tasa permitida por el SLO</b>. Burn=1 ⇒ agotas el presupuesto justo al final del periodo. Ventanas recomendadas: <b>14,4× en 1 h (page, 2%)</b>, <b>6× en 6 h (page, 5%)</b>, <b>1× en 3 d (ticket, 10%)</b>, siempre con ventana corta de confirmación (5 min / 30 min / 6 h ≈ 1/12 de la larga).</p>
+  <div class="controls">
+    <div><label class="fl" for="sloSel">SLO objetivo</label>
+      <select id="sloSel"><option value="0.001">99,9% (budget 0,1%)</option><option value="0.0005">99,95% (budget 0,05%)</option><option value="0.01">99% (budget 1%)</option><option value="0.0001">99,99% (budget 0,01%)</option></select></div>
+    <div><label class="fl">Tasa de error observada: <b id="errVal" style="color:#fbbf24">1%</b></label>
+      <input type="range" id="errRate" min="0.05" max="100" step="0.05" value="1"></div>
+  </div>
+  <div class="output" id="burnOut"></div>
+  <div class="rec info" id="burnRec"></div>
+ </div>
+
+ <article class="lesson" data-lesson>
+  <h4>1. Burn-rate en profundidad: precisión, recall y tiempo de reset</h4>
+  <p>El Workbook evalúa las estrategias con cuatro métricas: <b>precisión</b> (% alertas que son eventos significativos), <b>recall</b> (% eventos significativos detectados), <b>detection time</b> y <b>reset time</b> (cuánto sigue disparando tras resolverse). La estrategia ganadora es <b>multiwindow multi-burn-rate</b> con ventana corta = 1/12 de la larga: detectas rápido <i>y</i> dejas de alertar ~5 min después de que cesa el error, sin esperar a que la media de 3 días baje.</p>
+<pre><span class="c"># Configuración recomendada del Workbook para SLO 99,9% (resumen Tabla 5-8)</span>
+<span class="c"># Page:   (rate1h &gt; 14.4*0.001 AND rate5m &gt; 14.4*0.001)
+#         OR (rate6h &gt; 6*0.001  AND rate30m &gt; 6*0.001)
+# Ticket: (rate24h &gt; 3*0.001 AND rate2h &gt; 3*0.001)
+#         OR (rate3d &gt; 0.001 AND rate6h &gt; 0.001)
+<span class="g">expr:</span> (job:slo_errors_per_request:ratio_rate1h{job="checkout"} &gt; 14.4*0.001)
+   and (job:slo_errors_per_request:ratio_rate5m{job="checkout"} &gt; 14.4*0.001)</pre>
+  <ul>
+   <li><b>Tiempo a agotar:</b> con burn=10 sobre SLO 99,9% → error rate 1% ⇒ agotas en ~3 días (Workbook, Tabla 5-4); burn=1000 (100% errores) ⇒ ~43 min. Úsalo en la calculadora de arriba.</li>
+   <li><b>Bajo tráfico, la señal se degrada:</b> 10 req/h ⇒ 1 fallo = 10% de error = burn 100× ⇒ page por ruido. Soluciones del Workbook: tráfico sintético, agregar servicios gemelos, bajar el SLO si el impacto real no justifica paginar, o endurecer el cliente (retries con backoff+jitter, fallbacks encolados).</li>
+   <li><b>Alerting at scale:</b> no inventes parámetros por servicio (100 servicios × 3 ventanas = toil inmanejable). Agrupa peticiones en buckets por criticidad (p. ej. CRITICAL / HIGH_FAST / HIGH_SLOW / LOW / NO_SLO) y aplica la misma plantilla por bucket.</li>
+  </ul>
+  <p class="src">Fuente: <a href="https://sre.google/workbook/alerting-on-slos/" target="_blank" rel="noopener">Google SRE Workbook — Ch.5 Alerting on SLOs (Tablas 5-4, 5-6, 5-8)</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>2. Percentiles de latencia sin autoengaño</h4>
+  <ul>
+   <li><b>El promedio miente:</b> 99 peticiones a 10 ms y 1 a 10 s ⇒ media ≈ 110 ms “razonable”, mientras 1% de usuarios vive un infierno. Por eso los SLOs de latencia se definen sobre <b>percentiles</b> (p95/p99) como % de peticiones <i>por debajo</i> de un umbral.</li>
+   <li><b>Los percentiles no se promedian entre servicios:</b> el p99 del servicio A (50 ms) + p99 del B (50 ms) <b>no</b> dan el p99 end-to-end (50 ms). Necesitas histogramas agregables (<code>histogram_quantile</code> en Prometheus) o trazas.</li>
+   <li><b>Histograma vs. resumen (summary):</b> los <i>summaries</i> precalculan cuantiles por instancia y <b>no se pueden agregar</b> entre réplicas; los <i>histogramas</i> con buckets sí. Error clásico: dashboard “p99 global” promediando summaries de 20 pods.</li>
+   <li><b>Buckets mal puestos:</b> si tu p95 real es 180 ms y tus buckets son 100/500/1000, la interpolación inventa precisión. Elige buckets alrededor de tus umbrales SLO.</li>
+  </ul>
+  <p class="src">Fuentes: <a href="https://prometheus.io/docs/concepts/metric_types/#histogram" target="_blank" rel="noopener">Prometheus — Histogram</a> · <a href="https://sre.google/workbook/monitoring/" target="_blank" rel="noopener">SRE Workbook — Monitoring (golden signals)</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>3. Cardinalidad, exemplars y muestreo de trazas</h4>
+  <ul>
+   <li><b>Cardinalidad = nº de series temporales únicas.</b> Etiquetar métricas con <code>user_id</code>/<code>request_id</code> crea millones de series: la factura de Prometheus y su memoria lo pagan. Etiquetas buenas: acotadas y de baja cardinalidad (<code>method, status, version</code>).</li>
+   <li><b>Exemplars:</b> histogramas que guardan un <i>trace_id</i> de ejemplo por bucket: del gráfico de latencia saltas a la traza concreta con un clic. Barato si tu backend lo soporta (OTel/Prometheus nativos lo van estandarizando: verifica soporte en tu versión).</li>
+   <li><b>Muestreo de trazas:</b> head-based (decidir al inicio) puede perder errores raros; <b>tail-based</b> (decidir al final: conservar errores/lentos) retiene lo interesante a costa de buffers. En incidentes, lo raro es exactamente lo que necesitas.</li>
+   <li><b>Golden signals (SRE):</b> latencia, tráfico, errores, saturación — como primer vistazo en cualquier incidente, antes de cazar la causa concreta. <span class="src">(<a href="https://sre.google/workbook/monitoring/" target="_blank" rel="noopener">Workbook — Ch.4</a>)</span></li>
+  </ul>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <div class="quiz" data-quiz><h4>🧠 Quiz E6</h4>
+  <div class="q">1. Con SLO 99,9% la tasa de error se mantiene en 0,2% durante días (burn=2). ¿Qué ocurre si nadie actúa?</div>
+  <button class="opt" data-ok="1">Agotas el presupuesto en ~15 días: debe disparar la alerta de ticket (3d, burn≥1 sostenido), aunque no page al instante</button>
+  <button class="opt" data-ok="0">Nada: 0,2% es “casi” 0,1%</button>
+  <button class="opt" data-ok="0">El burn rate se autorregula solo</button><div class="fb"></div>
+  <div class="q">2. Tu dashboard promedia el p99 de 20 réplicas calculado con <i>summaries</i>. El diagnóstico es…</div>
+  <button class="opt" data-ok="0">Correcto: promediar percentiles es válido</button>
+  <button class="opt" data-ok="1">Inválido: los cuantiles no se promedian ni se agregan desde summaries; usa histogramas agregables</button>
+  <button class="opt" data-ok="0">Solo falta más decimales</button><div class="fb"></div>
+  <div class="q">3. La factura de métricas se dispara tras añadir <code>user_id</code> como label. Causa y cura:</div>
+  <button class="opt" data-ok="1">Explosión de cardinalidad; etiquetas acotadas/baja cardinalidad, y el detalle por usuario va a logs/trazas</button>
+  <button class="opt" data-ok="0">Falta RAM en el portátil del equipo</button>
+  <button class="opt" data-ok="0">Hay que borrar todos los dashboards</button><div class="fb"></div>
+ </div>
+</section>
+
+<!-- ============ E7 ============ -->
+<section class="module" id="e7">
+ <div class="modhead"><span class="lvl">E7 · Resiliencia y capacidad</span><h3>Ley de Little, colas, reintentos con jitter, caos con hipótesis y blast radius</h3>
+ <p>El rollout no falla solo por código malo: falla por capacidad. Esta sección es matemática aplicada a no caerte en el peor momento.</p></div>
+
+ <div class="sim">
+  <h4>🎮 Calculadora E7 — Ley de Little y saturación en rollout</h4>
+  <p><b>L = λ · W</b>: concurrencia media en el sistema = tasa de llegada (λ, req/s) × tiempo medio en el sistema (W, s). Si <code>L</code> supera el tamaño de tu pool (conexiones DB, threads, pods×concurrencia), la cola crece sin límite. Durante un rollout, W sube (warmup, pods nuevos fríos) y tu pool “que siempre rindió” se satura.</p>
+  <div class="controls">
+    <div><label class="fl">λ llegada por pod (req/s): <b id="lamV" style="color:#fbbf24">120</b></label><input type="range" id="lam" min="10" max="600" step="10" value="120"></div>
+    <div><label class="fl">W latencia media (s): <b id="wV" style="color:#fbbf24">0.25</b></label><input type="range" id="wlat" min="0.05" max="3" step="0.05" value="0.25"></div>
+    <div><label class="fl" for="pool">Pool/concurrencia por pod</label>
+      <select id="pool"><option value="20">20 (pool DB típica)</option><option value="50" selected>50</option><option value="100">100</option><option value="200">200 (threads libres)</option></select></div>
+  </div>
+  <div class="bar-row"><span>Concurrencia L=λW</span><div class="bar-track"><div class="bar-fill" id="lbar" style="width:30%;background:var(--grad)"></div></div><span id="lval">30</span></div>
+  <div class="output" id="littleOut"></div>
+  <div class="rec info" id="littleRec"></div>
+ </div>
+
+ <article class="lesson" data-lesson>
+  <h4>1. Colas, saturación y por qué los timeouts largos empeoran las caídas</h4>
+  <ul>
+   <li>Si λ·W &gt; capacidad, la cola crece y con ella W (espera) → más concurrencia ocupada → <b>círculo vicioso de saturación</b>. Señales: latencia p99 despegando con CPU “normal” (esperando pool), hilos JDBC ocupados.</li>
+   <li><b>Timeouts:</b> un timeout aguas arriba demasiado largo retiene recursos aguas abajo. Presupuesta tiempos <i>end-to-end</i> y reparte el presupuesto entre saltos; cortar rápido y fallar controlado &gt; colgar y arrastrar.</li>
+   <li><b>Backpressure y load shedding:</b> cuando saturas, rechaza trabajo <i>barato y temprano</i> (429/503 con <code>Retry-After</code>) en vez de aceptar y morir lento. Mejor degradar una ruta no crítica que perder la crítica.</li>
+   <li><b>Bulkheads:</b> pools/colas separados por dependencia o criticidad: un timeout en recomendaciones no debe consumir los hilos de checkout.</li>
+  </ul>
+  <p class="src">Referencias: <a href="https://sre.google/workbook/managing-load/" target="_blank" rel="noopener">SRE Workbook — Managing Load</a> · <a href="https://sre.google/workbook/overload/" target="_blank" rel="noopener">SRE Workbook — Overload (ch.17)</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>2. Reintentos seguros: backoff exponencial <i>con jitter</i>, budgets y no-reintentar lo no reintentable</h4>
+  <ul>
+   <li><b>Jitter</b> (aleatoriedad en el backoff): sin él, mil clientes reintentan en el mismo instante y tumban justo al servicio que se recupera (<i>retry storm</i>). Formas habituales: <i>full jitter</i> (<code>sleep = random(0, min(cap, base·2^n))</code>) — patrón popularizado por el blog de arquitectura de AWS “Timeouts, retries and backoff with jitter”.</li>
+   <li><b>Retry budget:</b> limita el % de peticiones que pueden ser reintentos (p. ej. ≤10%): agotado el presupuesto, se deja de reintentar y se falla rápido. Sin budget, un servicio caído multiplica el tráfico justo contra su dependencia enferma.</li>
+   <li><b>Qué reintentar:</b> solo operaciones <b>idempotentes</b> o con clave de idempotencia; nunca reintentar una compra sin dedupe. Errores 4xx de validación: no reintentar. Circuit breaker: tras umbral de fallos, se abre y falla al instante para dar aire (con medio-abierto de prueba controlado).</li>
+  </ul>
+  <p class="src">Fuentes: <a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/" target="_blank" rel="noopener">AWS Architecture Blog — Exponential Backoff and Jitter</a> · <a href="https://sre.google/workbook/managing-load/" target="_blank" rel="noopener">SRE Workbook — Managing Load</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>3. Chaos engineering con método (no “romper cosas el viernes”)</h4>
+  <p>Los <i>Principles of Chaos Engineering</i> (Basiri et al., 2016) exigen: <b>(1)</b> hipótesis de <i>steady-state</i> medible (“con X% de latencia añadida, la tasa de éxito del checkout se mantiene ≥ SLO y el canary aborta en &lt;3 min”); <b>(2)</b> variables del mundo real (latencia, pérdida de AZ, kill de pods); <b>(3)</b> experimentos en <b>producción con blast radius acotado</b> y controles automáticos de parada; <b>(4)</b> automatización continua, no un evento anual; <b>(5)</b> ingeniería social: todos entienden el experimento (“game days” con observadores).</p>
+  <ul>
+   <li><b>Blast radius:</b> empieza en 1 servicio / 1 cohorte / horario valle; escala solo con evidencia. El experimento debe poder abortarse <i>más rápido que el daño</i>.</li>
+   <li><b>Experimentos que sí enseñan en despliegues:</b> “¿qué pasa si el nuevo pod tarda 2 min en readiness?”, “¿y si durante el rollout muere un nodo?”, “¿si el análisis de canary recibe métricas corruptas/ausentes?” — el fallo <i>silencioso</i> del controlador es el más peligroso.</li>
+   <li><b>Aprender ≠ culpar:</b> cada experimento termina en acción de ingeniería con dueño (probe, PDB, umbral, runbook), no en una presentación bonita.</li>
+  </ul>
+  <p class="src">Fuente: <a href="https://principlesofchaos.org/" target="_blank" rel="noopener">Principles of Chaos Engineering (Basiri et al.)</a> · <a href="https://sre.google/workbook/canarying-releases/" target="_blank" rel="noopener">SRE Workbook — Canarying Releases</a>.</p>
+  <div class="warn"><b>Anti-patrón:</b> “chaos monkey” sin hipótesis ni métrica de parada = vandalismo con script. Si no puedes escribir la frase “esperamos que X se mantenga”, no ejecutes el experimento en producción.</div>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <div class="quiz" data-quiz><h4>🧠 Quiz E7</h4>
+  <div class="q">1. λ=200 req/s por pod, W=0,4 s, pool=50. ¿Qué predice la Ley de Little?</div>
+  <button class="opt" data-ok="1">L=80 &gt; pool 50: saturación; la cola y W crecerán (círculo vicioso) — necesitas más pods/pool o bajar W</button>
+  <button class="opt" data-ok="0">Todo bien: la CPU manda</button>
+  <button class="opt" data-ok="0">L=200×0,4 no aplica a HTTP</button><div class="fb"></div>
+  <div class="q">2. Tras una caída parcial, miles de clientes reintentan a la vez y rematan la recuperación. Falta…</div>
+  <button class="opt" data-ok="0">Más timeouts largos</button>
+  <button class="opt" data-ok="1">Jitter en el backoff + retry budget: desincroniza reintentos y limita su volumen</button>
+  <button class="opt" data-ok="0">Reintentos infinitos sin espera</button><div class="fb"></div>
+  <div class="q">3. Un experimento de caos válido se define por…</div>
+  <button class="opt" data-ok="0">Apagar producción un viernes para “ver qué pasa”</button>
+  <button class="opt" data-ok="1">Hipótesis steady-state medible, blast radius acotado y parada automática si se viola</button>
+  <button class="opt" data-ok="0">Que nadie se entere hasta que rompa</button><div class="fb"></div>
+ </div>
+</section>
+
+<!-- ============ E8 ============ -->
+<section class="module" id="e8">
+ <div class="modhead"><span class="lvl">E8 · Escala e incidentes</span><h3>IaC con estado serio, GitOps a flota y gestión de incidentes sin teatro</h3>
+ <p>El nivel staff se reconoce en dos sitios: cómo se gobierna la infraestructura como código a escala, y cómo se lidera un incidente a las 3 a.m.</p></div>
+
+ <article class="lesson" data-lesson>
+  <h4>1. Terraform a escala: estado, locking, drift y módulos con contrato</h4>
+  <ul>
+   <li><b>Estado (state) remoto con lock:</b> el state es la foto de lo que Terraform <i>cree</i> que existe; con lock (p. ej. DynamoDB/S3 nativo según versión) evitas dos <code>apply</code> simultáneos pisándose. <b>Perder/corromper el state = perder el mapa del tesoro</b>: versionado, cifrado y acceso mínimo.</li>
+   <li><b>Plan revisable = PR:</b> todo cambio de infra pasa por <code>plan</code> en PR con salida revisable; <code>apply</code> solo desde la rama protegida tras merge. El plan es el “diff” que revisan seguridad y SRE antes de tocar producción.</li>
+   <li><b>Drift:</b> cambios manuales fuera de Terraform divergen del state; detecta con <code>plan</code> periódico (refresco) y trata el drift como incidente menor: o se importa a código o se revierte, pero no se ignora.</li>
+   <li><b>Módulos con contrato:</b> versiona módulos internos (tags SemVer), testea con <code>terraform validate/test</code> según tu versión, y prohíbe copiar-pegar bloques entre equipos. Políticas con OPA/Checkov en CI sobre el plan.</li>
+  </ul>
+  <p class="src">Fuentes: <a href="https://developer.hashicorp.com/terraform/language/state" target="_blank" rel="noopener">Terraform — State</a> · <a href="https://developer.hashicorp.com/terraform/language/state/locking" target="_blank" rel="noopener">Terraform — State locking</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>2. GitOps a escala: ApplicationSets, apps-de-apps y promoción entre clústeres</h4>
+  <ul>
+   <li><b>Apps-of-apps / ApplicationSet:</b> en vez de 200 <code>Application</code> a mano, un generador (por cluster, por ruta Git, por PR de preview) crea una Application por destino. Cada <i>pull request</i> puede tener su <b>entorno efímero de preview</b> (<i>review app</i>) que se crea y se destruye con el PR.</li>
+   <li><b>Sincronización gobernada:</b> <i>selfHeal</i>, <i>prune</i>, <b>sync waves</b> (CRDs → operadores → app) y hooks; <i>sync options</i> (<code>CreateNamespace</code>, retries con backoff). Una wave mal ordenada = pods esperando CRDs inexistentes.</li>
+   <li><b>Promoción dev→prod en GitOps:</b> los overlays/valores por entorno viven en Git; promover = PR que actualiza la imagen/tag en el overlay de prod. Trazabilidad total… si el repo de despliegue tiene CODEOWNERS y protecciones equivalentes al código.</li>
+   <li><b>Drift y reconciliación continua:</b> Argo CD detecta y (según política) corrige desviaciones; pero ojo: auto-sync ciego en prod puede reimponer un estado roto si Git está mal. La fuente de verdad también se revisa.</li>
+  </ul>
+  <p class="src">Fuentes: <a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/" target="_blank" rel="noopener">Argo CD — ApplicationSets</a> · <a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/high_availability/" target="_blank" rel="noopener">Argo CD — HA (escala)</a>.</p>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <article class="lesson" data-lesson>
+  <h4>3. Incidentes como ingeniería: roles, hipótesis y postmortem accionable</h4>
+  <ul>
+   <li><b>Roles (ICS adaptado, práctica SRE):</b> <i>Incident Commander</i> (decide y coordina; no teclea), <i>Tech Lead</i> (hipótesis y ejecución técnica), <i>Comms</i> (actualizaciones cadenciadas a negocio/usuarios), <i>Scribe</i> (línea temporal en vivo). Sin roles, diez personas “ayudando” = caos con más manos.</li>
+   <li><b>Hipótesis falsables:</b> “creemos que el rollout X elevó 5xx porque…, lo sabremos si al revertir baja…” — cada acción es un experimento con medida de éxito, no un paseo por dashboards.</li>
+   <li><b>Mitigar &gt; diagnosticar:</b> primero contén (rollback, drenar cohorte, kill switch), después entiende. El postmortem con cronología completa se escribe con la calma restaurada.</li>
+   <li><b>Postmortem que cambia el sistema:</b> causas raíz <i>sistémicas</i> (falta de gate, probe, runbook) con acciones <b>con dueño, fecha y prueba de cierre</b>; reutiliza el formato blameless. “Cerraremos con un ticket” sin verificador = archivo de buenas intenciones.</li>
+   <li><b>Toil:</b> trabajo manual, repetitivo, automatizable y táctico. Mídelo y elimínalo (la automatización del <i>runbook</i> de rollback es toil convertido en capacidad).</li>
+  </ul>
+  <p class="src">Fuentes: <a href="https://sre.google/workbook/incident-response/" target="_blank" rel="noopener">SRE Workbook — Incident Response</a> · <a href="https://sre.google/workbook/postmortem-culture/" target="_blank" rel="noopener">SRE Workbook — Postmortem Culture</a> · <a href="https://sre.google/workbook/eliminating-toil/" target="_blank" rel="noopener">SRE Workbook — Eliminating Toil</a>.</p>
+  <div class="okbox"><b>Cierre de la masterclass:</b> a este nivel ya no “despliegas versiones”: gobiernas un sistema socio-técnico con lazos de feedback, presupuestos de riesgo, cadena de custodia y capacidad matemática. Cuando algo falle —fallará—, tu ventaja no será no fallar: será <b>detectar en minutos, contener en una cohorte y aprender en sistema</b>. Eso es exactamente el perfil que el mercado paga como staff.</div>
+  <button class="donebtn">✓ Marcar completada</button>
+ </article>
+
+ <div class="quiz" data-quiz><h4>🧠 Quiz final E8 — Nivel staff</h4>
+  <div class="q">1. Dos ingenieros lanzan <code>terraform apply</code> a la vez y el state queda corrupto. La prevención estructural es…</div>
+  <button class="opt" data-ok="1">State remoto con locking + apply solo desde rama protegida tras plan revisado en PR</button>
+  <button class="opt" data-ok="0">Que no se peleen: confiar en la buena voluntad</button>
+  <button class="opt" data-ok="0">Guardar el state en el portátil del más veterano</button><div class="fb"></div>
+  <div class="q">2. En un incidente grave, ¿quién debe evitar teclear comandos?</div>
+  <button class="opt" data-ok="0">El Incident Commander: coordina, decide y protege el foco; el Tech Lead ejecuta</button>
+  <button class="opt" data-ok="0">Nadie: todos teclean a la vez</button>
+  <button class="opt" data-ok="0">El de comunicaciones</button><div class="fb"></div>
+  <div class="q">3. Auto-sync de Argo CD reimpuso anoche un manifiesto roto desde Git. La lección de sistema es…</div>
+  <button class="opt" data-ok="1">Git es fuente de verdad <i>y</i> superficie de riesgo: protecciones/CODEOWNERS en el repo de despliegue y sync gobernado, no ciego</button>
+  <button class="opt" data-ok="0">GitOps no funciona: volver al kubectl manual</button>
+  <button class="opt" data-ok="0">Había que apagar Argo para siempre</button><div class="fb"></div>
+ </div>
+</section>
+
+<!-- ============ simulador extra en E3 ya incluido; glosario/fuentes ============ -->
+<section class="module" id="glosario">
+ <div class="modhead"><span class="lvl">Referencia</span><h3>Glosario expert</h3><p>Términos avanzados de esta masterclass. Filtra con el buscador lateral.</p></div>
+ <article class="lesson"><div id="glossAll"></div></article>
+</section>
+
+<section class="module" id="fuentes">
+ <div class="modhead"><span class="lvl">Referencia</span><h3>Fuentes oficiales y verificación</h3>
+ <p>Índice de fuentes de esta v2. Los ejemplos YAML/PromQL son <b>didácticos</b>: adáptalos a versiones reales consultando la doc enlazada.</p></div>
+ <article class="lesson">
+  <h4>📚 Fuentes por módulo</h4>
+  <table><tr><th>Módulo</th><th>Fuente oficial / reconocida</th></tr>
+  <tr><td>E1 Trunk/flags</td><td><a href="https://trunkbaseddevelopment.com/" target="_blank" rel="noopener">trunkbaseddevelopment.com</a> · <a href="https://martinfowler.com/bliki/FeatureFlag.html" target="_blank" rel="noopener">Fowler — FeatureFlag</a></td></tr>
+  <tr><td>E2 OIDC/pinning</td><td><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions" target="_blank" rel="noopener">GitHub — Security hardening for Actions</a> · <a href="https://aws.amazon.com/blogs/security/use-iam-roles-to-connect-github-actions-to-aws/" target="_blank" rel="noopener">AWS — IAM roles/OIDC</a></td></tr>
+  <tr><td>E2 SLSA/SBOM</td><td><a href="https://slsa.dev/spec/v1.0/about" target="_blank" rel="noopener">SLSA v1.0</a> · <a href="https://docs.sigstore.dev/cosign/verifying/verify/" target="_blank" rel="noopener">Sigstore Cosign</a> · <a href="https://cyclonedx.org/capabilities/sbom/" target="_blank" rel="noopener">CycloneDX SBOM</a></td></tr>
+  <tr><td>E3 Progressive delivery</td><td><a href="https://argo-rollouts.readthedocs.io/en/stable/features/analysis/" target="_blank" rel="noopener">Argo Rollouts — Analysis/Canary</a> · <a href="https://docs.flagger.app/main/usage/deployment-strategies" target="_blank" rel="noopener">Flagger Strategies</a> · <a href="https://istio.io/latest/docs/reference/config/networking/virtual-service/" target="_blank" rel="noopener">Istio VirtualService</a></td></tr>
+  <tr><td>E4 Kubernetes prod</td><td><a href="https://kubernetes.io/docs/tasks/run-application/configure-pdb/" target="_blank" rel="noopener">K8s — PDB</a> · <a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination" target="_blank" rel="noopener">K8s — Pod termination</a> · <a href="https://kubernetes.io/docs/autoscaling/horizontal-pod-autoscaler/" target="_blank" rel="noopener">K8s — HPA</a></td></tr>
+  <tr><td>E5 Datos/APIs</td><td><a href="https://martinfowler.com/bliki/ParallelChange.html" target="_blank" rel="noopener">Fowler — ParallelChange</a> · <a href="https://www.postgresql.org/docs/current/sql-createindex.html" target="_blank" rel="noopener">PostgreSQL CONCURRENTLY</a> · <a href="https://github.com/github/gh-ost" target="_blank" rel="noopener">gh-ost</a> · <a href="https://docs.pact.io/" target="_blank" rel="noopener">Pact</a></td></tr>
+  <tr><td>E6 SLO/burn-rate</td><td><a href="https://sre.google/workbook/alerting-on-slos/" target="_blank" rel="noopener">SRE Workbook Ch.5 — Alerting on SLOs (Tablas 5-4/5-6/5-8)</a> · <a href="https://prometheus.io/docs/concepts/metric_types/#histogram" target="_blank" rel="noopener">Prometheus Histogram</a></td></tr>
+  <tr><td>E7 Resiliencia/caos</td><td><a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/" target="_blank" rel="noopener">AWS — Backoff &amp; Jitter</a> · <a href="https://principlesofchaos.org/" target="_blank" rel="noopener">Principles of Chaos Engineering</a> · <a href="https://sre.google/workbook/managing-load/" target="_blank" rel="noopener">SRE Workbook — Managing Load</a></td></tr>
+  <tr><td>E8 IaC/GitOps/incidentes</td><td><a href="https://developer.hashicorp.com/terraform/language/state/locking" target="_blank" rel="noopener">Terraform — State locking</a> · <a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/" target="_blank" rel="noopener">Argo CD ApplicationSets</a> · <a href="https://sre.google/workbook/incident-response/" target="_blank" rel="noopener">SRE Workbook — Incident Response</a></td></tr>
+  </table>
+  <div class="warn"><b>⚠️ Declaración de verificación:</b> esta v2 separa lo verificado en documentación oficial (umbrales de burn-rate del SRE Workbook, semántica K8s, tracks SLSA v1.0, estrategias Argo/Flagger) de lo que <b>varía por organización/herramienta</b>: eficacia de <i>test selection</i>, porcentajes de AIOps, políticas exactas de schema registries, niveles SLSA vigentes y sintaxis de CRDs en versiones concretas. Esos puntos están marcados en el texto como “pilota/verifica en la doc vigente”. La Ley de Little (L=λW) es un resultado clásico de teoría de colas; la calculadora la aplica como modelo medio (las rachas y varianza reales agravan la saturación: úsala como suelo, no como techo).</div>
+ </article>
+</section>
+
+<footer class="foot">Deployment Engineering Expert Masterclass · Un solo HTML sin dependencias · Progreso en localStorage · Nivel asumido: CI/CD dominado. Aquí: control, riesgo y evidencia.</footer>
+</main>
+</div>
+
+<script>
+"use strict";
+const MODS=[
+ {id:"e0",n:"E0",t:"Mentalidad staff",s:"Del pipeline al lazo de control"},
+ {id:"e1",n:"E1",t:"Arquitectura de entrega",s:"Trunk, monorepo, flags lifecycle"},
+ {id:"e2",n:"E2",t:"Supply-chain endurecida",s:"OIDC, SHA, SLSA, SBOM, runners"},
+ {id:"e3",n:"E3",t:"Progressive delivery",s:"Argo/Flagger, analysis, shaping"},
+ {id:"e4",n:"E4",t:"Kubernetes producción",s:"Probes, PDB, apagado, HPA, QoS"},
+ {id:"e5",n:"E5",t:"Datos y APIs",s:"Expand-contract, contratos, eventos"},
+ {id:"e6",n:"E6",t:"SLOs cuantitativos",s:"Burn-rate multiwindow, percentiles"},
+ {id:"e7",n:"E7",t:"Resiliencia y capacidad",s:"Little, jitter, caos, blast radius"},
+ {id:"e8",n:"E8",t:"Escala e incidentes",s:"Terraform state, GitOps, ICS"},
+ {id:"glosario",n:"§",t:"Glosario expert",s:"Términos avanzados"},
+ {id:"fuentes",n:"¶",t:"Fuentes oficiales",s:"Verificación y citas"},
+];
+const GLOSS=[
+ ["AnalysisRun / AnalysisTemplate","Análisis ejecutado por Argo Rollouts durante un rollout: métricas con umbrales que promueven o abortan."],
+ ["ApplicationSet","Generador de Applications de Argo CD (por clúster/ruta/PR) para GitOps a escala."],
+ ["Attestation / Provenance","Documento firmado que liga artefacto↔commit↔builder (SLSA). Verificable al desplegar."],
+ ["Backfill","Relleno de datos nuevos por lotes throttled durante una migración expand-contract."],
+ ["Blast radius","Alcance máximo del daño de un experimento/versión mala; debe abortarse antes de crecer."],
+ ["Bulkhead","Aislamiento por pools/colas separadas para que un fallo no consuma todos los recursos."],
+ ["Burn rate","Velocidad de consumo del error budget relativa al SLO. 1 = agotás justo al final del periodo."],
+ ["Cardinalidad","Cantidad de series temporales únicas en métricas; explosión = coste de Prometheus."],
+ ["Consumer-Driven Contract","Contrato declarado por el consumidor y verificado en CI del proveedor (Pact)."],
+ ["Dual-write","Escribir en esquema viejo y nuevo durante la fase expand de una migración."],
+ ["Expand-contract (ParallelChange)","Cambiar esquema/API en fases compatibles: expandir, migrar, contraer."],
+ ["Exemplar","Muestra con trace_id adjunto en un bucket de histograma; puente métrica→traza."],
+ ["Full jitter","Backoff aleatorio: sleep = random(0, min(cap, base·2^n)). Desincroniza reintentos."],
+ ["Golden signals","Latencia, tráfico, errores, saturación: primer vistazo SRE en cualquier incidente."],
+ ["Histogram (Prometheus)","Métrica por buckets agregable entre réplicas; a diferencia de summaries."],
+ ["HPA","Horizontal Pod Autoscaler: réplicas según métricas, con estabilización anti-oscilación."],
+ ["Kill switch","Flag de emergencia cuyo apagado vuelve a un camino probado (debe ensayarse)."],
+ ["OIDC workload identity","Credenciales efímeras por claims (repo/rama) en vez de secretos longevos en CI."],
+ ["PDB","PodDisruptionBudget: limita disrupciones voluntarias (drenajes), no fallos involuntarios."],
+ ["Pinning por SHA","Referenciar acciones/imágenes por digest/commit exacto, no por tag mutable."],
+ ["Preview environment","Entorno efímero por PR (review app) creado/destruido por el pipeline/GitOps."],
+ ["Probable (probes)","startup/readiness/liveness: arranque, tráfico, reinicio. Mal puestas causan outages."],
+ ["Retry budget","Límite al % de peticiones reintentadas; agotado, se falla rápido en vez de martillar."],
+ ["SBOM","Inventario de componentes (SPDX/CycloneDX) para responder a CVEs en minutos."],
+ ["Schema registry","Registro de esquemas (Avro/Protobuf) con chequeo de compatibilidad al publicar."],
+ ["SLSA","Niveles de garantías de cadena de suministro (Build Track: L1 provenance, L2 firmada, L3 builder endurecido)."],
+ ["State locking (Terraform)","Lock sobre el state remoto para evitar applies simultáneos corruptores."],
+ ["Steady-state hypothesis","Métrica que el sistema debe mantener durante un experimento de caos (Basiri et al.)."],
+ ["Sync wave","Orden de sincronización GitOps por oleadas (CRDs→operadores→app)."],
+ ["Tail-based sampling","Muestreo de trazas decidido al final, reteniendo errores/lentas."],
+ ["Toil","Trabajo manual repetitivo automatizable (SRE): se mide y se elimina."],
+ ["Traffic shaping","Reparto de tráfico por % / header / cookie en Ingress o mesh (Istio, Gateway API…)."],
+ ["Trunk-based development","Integración continua a main con cambios pequeños; incompleto va tras flags, no en ramas largas."],
+];
+const KEY="deployExpert_v2";
+let state={done:{},checks:{}};
+try{const r=localStorage.getItem(KEY); if(r) state=Object.assign(state,JSON.parse(r));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+const lessons=[...document.querySelectorAll("[data-lesson]")];
+lessons.forEach((el,i)=>el.dataset.idx=i);
+const lkey=el=>"L"+el.dataset.idx;
+function refresh(){
+ let n=0;
+ lessons.forEach(el=>{const d=!!state.done[lkey(el)]; if(d)n++;
+  const b=el.querySelector(".donebtn"); if(b){b.classList.toggle("isdone",d); b.textContent=d?"✅ Completada — clic para desmarcar":"✓ Marcar completada";}});
+ const total=lessons.length, pct=total?Math.round(n/total*100):0;
+ document.getElementById("ringPct").textContent=pct+"%";
+ const c=2*Math.PI*29, ring=document.getElementById("ringFg");
+ ring.setAttribute("stroke-dasharray",c); ring.setAttribute("stroke-dashoffset",c-(c*pct/100));
+ document.getElementById("ringSub").textContent=n+" de "+total+" lecciones expert completadas (localStorage).";
+ document.getElementById("ringTxt").textContent= pct===100?"🎓 Masterclass completa": pct>=60?"🔥 Nivel staff en curso": pct>=30?"⬢ Ritmo expert":"Ruta Expert";
+ MODS.forEach(m=>{const sec=document.getElementById(m.id); if(!sec)return;
+  const ls=sec.querySelectorAll("[data-lesson]"); let all=ls.length>0;
+  ls.forEach(el=>{if(!state.done[lkey(el)])all=false;});
+  const btn=document.querySelector('.navbtn[data-target="'+m.id+'"]'); if(btn)btn.classList.toggle("done",all);});
+}
+lessons.forEach(el=>{const b=el.querySelector(".donebtn"); if(!b)return;
+ b.addEventListener("click",()=>{const k=lkey(el); state.done[k]=!state.done[k]; save(); refresh();});});
+const nav=document.getElementById("nav");
+nav.innerHTML=MODS.map(m=>'<button class="navbtn" data-target="'+m.id+'"><span class="n">'+m.n+'</span><span>'+m.t+'<small>'+m.s+'</small></span><span class="tick">✓</span></button>').join("");
+function go(id){
+ document.querySelectorAll(".module").forEach(s=>s.classList.toggle("on",s.id===id));
+ document.querySelectorAll(".navbtn[data-target]").forEach(b=>b.classList.toggle("on",b.dataset.target===id));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+nav.addEventListener("click",e=>{const b=e.target.closest(".navbtn"); if(b)go(b.dataset.target);});
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+document.getElementById("resetBtn").addEventListener("click",()=>{
+ if(!confirm("¿Reiniciar tu progreso expert?"))return;
+ state={done:{}}; save(); refresh(); go("e0");
+});
+function glossHTML(list){return list.map(([t,d])=>'<div class="term" data-term="'+(t+" "+d).toLowerCase()+'"><b>'+t+'</b><span>'+d+'</span></div>').join("");}
+document.getElementById("glossAll").innerHTML=glossHTML(GLOSS);
+document.getElementById("q").addEventListener("input",e=>{
+ const v=e.target.value.trim().toLowerCase();
+ document.querySelectorAll(".term").forEach(el=>el.classList.toggle("hidden",!!v&&!el.dataset.term.includes(v)));
+ if(v&&!document.getElementById("glosario").classList.contains("on"))go("glosario");
+});
+/* quizzes */
+document.querySelectorAll("[data-quiz]").forEach(box=>{
+ const groups=[]; let cur=[];
+ box.querySelectorAll(".opt").forEach(o=>{cur.push(o); const nx=o.nextElementSibling; if(!nx||!nx.classList.contains("opt")){groups.push(cur);cur=[];}});
+ groups.forEach(g=>g.forEach(o=>o.addEventListener("click",()=>{
+  const ok=o.dataset.ok==="1";
+  g.forEach(x=>{x.disabled=true; if(x.dataset.ok==="1")x.classList.add("right");});
+  if(!ok)o.classList.add("wrong");
+  let fb=g[g.length-1].nextElementSibling;
+  while(fb&&!fb.classList.contains("fb"))fb=fb.nextElementSibling;
+  if(fb){fb.className="fb show "+(ok?"good":"bad");
+   fb.textContent=ok?"✅ Correcto — ese es el razonamiento de nivel staff.":"💡 No: la opción en verde es la correcta. Vuelve a la lección y busca el mecanismo (no la palabra clave) que la hace verdadera.";}
+ })));
+});
+document.getElementById("statL").textContent=lessons.length;
+document.getElementById("statQ").textContent=Math.round(document.querySelectorAll("[data-quiz] .opt").length/3);
+
+/* ===== Sim E5: expand-contract ===== */
+(function(){
+ const stps=[...document.querySelectorAll("#ecSteps .stp")];
+ const msgs=[
+  "Estado inicial: solo <code>email</code>. v1 corre sola. Seguro revertir.",
+  "FASE 1 Expand: columna <code>email_address</code> nullable creada. v2 hace dual-write; v1 ignora la columna. Ambas funcionan.",
+  "FASE 2 Backfill: se rellena email_address por lotes. Ojo a la replicación: throttling.",
+  "FASE 3 Switch reads: lecturas desde la nueva; escrituras siguen en ambas. v1 desplegada sigue funcionando.",
+  "FASE 4 Contract: se retira la escritura vieja y luego la columna. Solo ahora: ninguna versión viva usa <code>email</code>. Rollback ya es forward-only para el esquema."
+ ];
+ let cur=0;
+ function paint(){
+  stps.forEach((s,i)=>{s.classList.toggle("on",i===cur-1); s.classList.toggle("donep",i<cur-1);});
+  document.getElementById("ecMsg").innerHTML=msgs[cur];
+  document.getElementById("ecNext").textContent= cur>=4?"✓ Migración completa":"▶ Avanzar fase";
+ }
+ document.getElementById("ecNext").addEventListener("click",()=>{ if(cur<4){cur++; paint();} });
+ document.getElementById("ecReset").addEventListener("click",()=>{cur=0; paint();});
+ paint();
+})();
+
+/* ===== Sim E6: burn rate ===== */
+(function(){
+ const sel=document.getElementById("sloSel"), rng=document.getElementById("errRate");
+ const TOTAL_H=30*24;
+ function fmtH(h){ if(h<1)return Math.round(h*60)+" min"; if(h<48)return h.toFixed(1)+" h"; return (h/24).toFixed(1)+" días"; }
+ function upd(){
+  const budget=+sel.value;              // ej 0.001
+  const err=+rng.value/100;             // slider en %
+  document.getElementById("errVal").textContent=(+rng.value).toFixed(2).replace(/\.?0+$/,"")+"%";
+  const burn=err/budget;
+  const hoursToExhaust= err>0? (budget/err)*TOTAL_H : Infinity;
+  const pctPerHour= burn*(100/TOTAL_H);
+  const pct6h=pctPerHour*6, pct3d=pctPerHour*72;
+  let tier, cls, rec;
+  if(burn>=14.4 && pctPerHour>=2){ tier="🔴 PAGE (1h)"; cls="bad"; }
+  else if(burn>=6 && pct6h>=5){ tier="🔴 PAGE (6h)"; cls="bad"; }
+  else if(burn>=1 && pct3d>=10){ tier="🟠 TICKET (3d)"; cls="warn2"; }
+  else if(burn>=1){ tier="🟡 Vigilar: burn ≥1 sostenido agota en el periodo"; cls="info"; }
+  else { tier="🟢 Dentro de presupuesto"; cls="ok"; }
+  document.getElementById("burnOut").innerHTML=
+   'Burn rate: <span class="big">'+(burn>=1000?Math.round(burn):burn>=10?burn.toFixed(1):burn.toFixed(2))+'×</span> &nbsp;·&nbsp; '+
+   'error rate '+ (err*100).toFixed(2) +'% vs permitido '+(budget*100)+'%<br>'+
+   'Consumo: <b>'+pctPerHour.toFixed(2)+'% del presupuesto/h</b> · '+pct6h.toFixed(1)+'% en 6h · '+pct3d.toFixed(0)+'% en 3 días<br>'+
+   'Tiempo a agotar (30d): <b>'+(isFinite(hoursToExhaust)?fmtH(hoursToExhaust):"∞")+'</b> &nbsp;·&nbsp; Nivel Workbook: <b>'+tier+'</b>';
+  const r=document.getElementById("burnRec"); r.className="rec "+cls;
+  r.textContent= burn>=14.4? "📟 Page inmediata según Tabla 5-8 (con confirmación en ventana de 5 min): estás quemando ≥2% del presupuesto por hora. Si es un rollout, el análisis de canary debería estar abortando en paralelo."
+    : burn>=6? "📟 Page por ventana de 6h (≥5% del presupuesto): sostenido y grave. ¿Rollback o forward-fix? Decide con el error budget, no con el pulso."
+    : burn>=1? "🎫 Ticket (no page): burn sostenido ≥1 agota el presupuesto en el periodo. Requiere acción en horario laborable: investiga antes de que sea page."
+    : "✅ Burn <1: vas por debajo del ritmo permitido. Aun así, vigila la ventana de 3 días: lo lento y sostenido también agota presupuestos.";
+ }
+ sel.addEventListener("change",upd); rng.addEventListener("input",upd); upd();
+})();
+
+/* ===== Sim E7: Ley de Little ===== */
+(function(){
+ const lam=document.getElementById("lam"), w=document.getElementById("wlat"), pool=document.getElementById("pool");
+ function upd(){
+  const L=+lam.value*(+w.value), P=+pool.value;
+  document.getElementById("lamV").textContent=lam.value;
+  document.getElementById("wV").textContent=(+w.value).toFixed(2);
+  const pct=Math.min(100,Math.round(L/P*100));
+  const bar=document.getElementById("lbar");
+  bar.style.width=pct+"%";
+  bar.style.background= L>P? "linear-gradient(90deg,#e11d48,#fb923c)" : L>P*0.7? "linear-gradient(90deg,#d97706,#fbbf24)" : "var(--grad)";
+  document.getElementById("lval").textContent=Math.round(L)+" / "+P;
+  document.getElementById("littleOut").innerHTML=
+   'L = λ·W = '+lam.value+' req/s × '+(+w.value).toFixed(2)+' s = <span class="big">'+Math.round(L)+'</span> concurrentes medias<br>'+
+   'Pool por pod: <b>'+P+'</b> · utilización media: <b>'+Math.round(L/P*100)+'%</b> · pods mínimos por Little: <b>'+Math.max(1,Math.ceil(L/P))+'</b> <span style="color:var(--mut)">(sin margen para rachas)</span>';
+  const r=document.getElementById("littleRec");
+  if(L>P){ r.className="rec bad"; r.textContent="⛔ Saturación estructural: L supera el pool. La cola crecerá, W subirá y L con ella (círculo vicioso). En un rollout esto ocurre con warmup/pods fríos: sube réplicas, baja W (caché/timeouts) o amplía el pool ANTES de promover."; }
+  else if(L>P*0.7){ r.className="rec warn2"; r.textContent="⚠️ Zona amarilla: al 70%+ cualquier racha (retry storm, GC, pod frío) te lleva a saturar. Little da la media; la varianza real manda. Deja headroom del 30–50% en rutas críticas."; }
+  else { r.className="rec ok"; r.textContent="✅ Holgado en media. Recuerda: L es promedio; dimensiona con picos y con el peor caso del rollout (mitad de pods viejos apagándose), no con la media de un martes tranquilo."; }
+ }
+ lam.addEventListener("input",upd); w.addEventListener("input",upd); pool.addEventListener("change",upd); upd();
+})();
+
+go("e0"); refresh();
+</script>
+</body>
+</html>
